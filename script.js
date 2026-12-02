@@ -20,24 +20,20 @@ var LOC_NANG_CAO_FIELDS=[
   {key:'tinhNang',label:'Tính năng'},{key:'hoaVan',label:'Hoa văn'}
 ];
 var locNangCao={mau:'',congNang:'',tinhNang:'',hoaVan:'',men:''};
-// Giá trong Sheet đã bao gồm VAT 8%. Để tổng đơn khớp đúng với hóa đơn VAT
-// thật (kế toán tính: tiền hàng trước VAT theo từng dòng → cộng lại → tính
-// VAT 1 lần trên tổng), KHÔNG được nhân thẳng giá-có-VAT với số lượng rồi
-// cộng (cách đó làm tròn VAT theo từng đơn vị, cộng dồn sai lệch vài đồng so
-// với hóa đơn thật). Phải tách giá trước VAT theo từng dòng trước.
+// TỔNG ĐƠN = CỘNG các dòng (đơn giá × số lượng), tính theo công thức bình thường: cộng, trừ, nhân, chia.
+// Giá trong Sheet đã bao gồm VAT nên KHÔNG tách VAT, KHÔNG làm tròn từng dòng theo kiểu hóa đơn
+// (trước đây tổng đơn tính kiểu hóa đơn nên lệch vài đồng so với tổng các dòng hiển thị).
+// Tên 3 hàm dưới đây giữ nguyên cho khỏi sửa nhiều chỗ, nhưng KHÔNG còn tách/cộng VAT.
 var VAT_RATE=0.08;
-function giaTruocVAT(giaCoVAT){ return Math.round(giaCoVAT/(1+VAT_RATE)); }
-// Tính tiền hàng trước VAT cho 1 dòng (đơn giá có VAT, làm tròn về giá trước
-// VAT rồi mới nhân số lượng — đúng cách hóa đơn tính từng dòng).
-// Làm tròn về đồng nguyên — số lượng m² có thể lẻ (vd 2,5 m²) nên thành tiền
-// dòng có thể ra số lẻ, phải làm tròn ngay để không lộ số thập phân khi hiển thị.
-function tienHangTruocVAT(giaCoVAT, qty){ return Math.round(giaTruocVAT(giaCoVAT)*(parseFloat(qty)||0)); }
-// Từ tổng tiền hàng trước VAT của cả đơn, tính VAT 1 lần + tổng thanh toán
-// (đúng cách hóa đơn VAT chỉ tính thuế 1 lần trên tổng, không cộng VAT từng dòng).
-function tinhVATvaTongThanhToan(tongTienHangTruocVAT){
-  tongTienHangTruocVAT=Math.round(tongTienHangTruocVAT);
-  var vat=Math.round(tongTienHangTruocVAT*VAT_RATE);
-  return {truocVAT:tongTienHangTruocVAT, vat:vat, tong:tongTienHangTruocVAT+vat};
+// chỉ bỏ nhiễu số thực của máy tính (vd 182399.99999999997 -> 182400), không làm tròn tiền
+function soSach(n){ return Math.round((Number(n)||0)*1e6)/1e6; }
+function giaTruocVAT(giaCoVAT){ return (Number(giaCoVAT)||0)/(1+VAT_RATE); }   // chỉ để tham khảo, không dùng tính tổng đơn
+// Thành tiền 1 dòng = đơn giá × số lượng
+function tienHangTruocVAT(giaCoVAT, qty){ return soSach((Number(giaCoVAT)||0)*(parseFloat(qty)||0)); }
+// Tổng thanh toán = tổng các dòng (giá đã gồm VAT sẵn nên không cộng thêm VAT)
+function tinhVATvaTongThanhToan(tong){
+  tong=soSach(tong);
+  return {truocVAT:tong, vat:0, tong:tong};
 }
 var curGiaoHang='nhan';
 var imgStore=(function(){ try{ return JSON.parse(localStorage.getItem('dt_imgs')||'{}'); }catch(e){ return {}; } })();
