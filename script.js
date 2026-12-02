@@ -5977,7 +5977,10 @@ function fetchTrongLuong(){
 }
 // kg/viên chính xác theo mã (khớp linh hoạt hoa/thường, dư ký tự) — null nếu chưa có trong Sheet
 function kgPerVienCuaMa(ma){
-  var t=trongLuongMap[ma];
+  // Ưu tiên MÃ SAP (chính xác tuyệt đối); tên báo giá có thể trùng giữa loại AA/A nên chỉ dùng dự phòng
+  var t=null;
+  try{ var p=DATA.find(function(x){return x.ma===ma;}); if(p&&p.sap) t=trongLuongMap[String(p.sap).trim()]||null; }catch(e){}
+  if(!t) t=trongLuongMap[ma];
   if(!t){
     var k=Object.keys(trongLuongMap).find(function(key){return normMa(key)===normMa(ma);});
     t=k?trongLuongMap[k]:null;
