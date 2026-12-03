@@ -94,9 +94,9 @@
     boc('fetchTonKhoChiTiet', function(lanThu){ if(!lanThu) nk('Xem tồn kho', maDangXem); });
     boc('hoLuu', function(){ nk('Đăng hàng đại lý ôm', window._hoMa||''); });
     boc('hoDoiTT', function(id,hanh){ nk('Hàng ôm: '+hanh, '', 'ID '+id); });
-    boc('ggChonDP', function(p){ nk('Chọn giảm thêm', maDangXem, p+'%'); });
-    boc('ggChonNK', function(l,p){ nk('Chọn giảm thêm', maDangXem, p+'%'); });
-    boc('ggDatTatCa', function(p){ nk('Giảm cả đơn', '', p+'%'); });
+    boc('ggChonDP', function(p){ nk('Chọn giảm giá', maDangXem, (window.ggNhanTxt&&ggNhanTxt(p))||'Không'); });
+    boc('ggChonNK', function(l,p){ nk('Chọn giảm giá', maDangXem, (window.ggNhanTxt&&ggNhanTxt(p))||'Không'); });
+    boc('ggDatTatCa', function(p){ nk('Giảm cả đơn', '', (window.ggNhanTxt&&ggNhanTxt(p))||'Không'); });
     boc('doLogout', function(){ nk('Đăng xuất'); });
     // đăng xuất xoá phiên rồi tải lại: gửi ngay trước (hàng đợi giữ mã phiên cũ nên vẫn đúng người)
     var goc=window.doLogout;
