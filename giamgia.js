@@ -68,15 +68,9 @@ function ggZaloNY(tieuDe, ma, dong1, dong2, le, pct, dv){
   if(dong1) L.push(dong1);
   if(dong2) L.push(dong2);
   L.push('━━━━━━━━━━━━━━');
-  L.push('⭐ GIÁ EM XIN SẾP ƯU ĐÃI ĐẶC BIỆT (chờ duyệt)');
-  L.push('');
+  L.push('⭐ Giá em xin sếp ưu đãi đặc biệt (chờ duyệt)');
   L.push('💰 Giá niêm yết: '+f(le));
-  L.push('🔻 Giảm '+pct+'% trên giá niêm yết');
-  L.push('');
-  L.push('✅ Giá ưu đãi nhận tại kho: '+f(g));
-  L.push('✅ Giá ưu đãi đi giao: '+f(g));
-  L.push('━━━━━━━━━━━━━━');
-  L.push('⏳ Giá này em đang xin duyệt, em báo lại anh/chị ngay khi sếp đồng ý ạ.');
+  L.push('✅ Giá đi giao: '+f(g)+' (giảm '+pct+'%)');
   return L.join('\n');
 }
 
