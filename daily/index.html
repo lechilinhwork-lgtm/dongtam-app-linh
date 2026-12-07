@@ -242,7 +242,30 @@ function theKy(x) {
     '<div class="o-so">' + tien(so(x.tongDS)) + '</div><div class="o-phu">Doanh số tính thưởng (trước VAT) · mốc ' + esc(x.moc) + '</div>' +
     '<div class="thanh' + (dat ? ' dat' : '') + '"><div style="width:' + ptBar(x.ptDat) + '%"></div></div>' +
     dong2('Đơn Em Linh giới thiệu', x.dsToi) + dong2('Đơn của đại lý', x.dsDL) + dong2('Đang cập nhật nguồn', x.dsChuaPL) +
-    dong2('% chiết khấu', x.ptCK) + dong2('Tiền CK Đồng Tâm trả', x.tienCK) + dong2('Phần Em Linh', x.ckToi) + dong2('Phần đại lý', x.ckDL) + '</div>';
+    dong2('% chiết khấu', x.ptCK) + dong2('Tiền CK Đồng Tâm trả', x.tienCK) +
+    (coPhi(x) ? dong2('Phí trễ hạn (Em Linh chịu)', x.phiTre) + dong2('CK Đồng Tâm trả thực tế', x.ckThucNhan) : '') +
+    dong2(coPhi(x) ? 'Phần Em Linh (trước phí)' : 'Phần Em Linh', x.ckToi) + (coPhi(x) ? dong2('Phần Em Linh sau phí', x.ckToiSauPhi) : '') +
+    dong2('Phần đại lý', x.ckDL) + '</div>';
+}
+function coPhi(x) { return so(x.phiTre) !== 0; }
+function theTre(d) {
+  var mien = d.tinhTrang === 'Đồng Tâm miễn';
+  return '<div class="o"><div class="o-dau"><div><div class="o-ten">HĐ ' + esc(d.soHD) + '</div><div class="o-phu">Ngày HĐ ' + esc(d.ngayHD) +
+    ' · đến hạn ' + esc(d.ngayDenHan) + '</div></div><span class="chip ' + (mien ? 'tot' : 'xam') + '">' + esc(d.tinhTrang) + '</span></div>' +
+    dong2('Giá trị hóa đơn', d.giaTri) + dong2('Ngày thanh toán', d.ngayTT) + dong2('Số ngày trễ', d.soNgayTre) +
+    dong2(mien ? 'Khoản 2% (được miễn)' : 'Khoản 2% (Em Linh chịu)', d.khoan2) + (mien ? '' : dong2('Trừ vào CK kỳ', d.kyTru)) + '</div>';
+}
+function vePhiTre() {
+  var ds = D.phiTreHan || [];
+  if (!ds.length) return '';
+  var tru = ds.filter(function (d) { return d.tinhTrang !== 'Đồng Tâm miễn'; });
+  var tong = tru.reduce(function (a, d) { return a + so(d.khoan2); }, 0);
+  var cot = [['Số HĐ','soHD'],['Ngày HĐ','ngayHD'],['Đến hạn','ngayDenHan'],['Ngày TT','ngayTT'],['Số ngày trễ','soNgayTre','s'],
+    ['Giá trị HĐ','giaTri','s'],['Khoản 2%','khoan2','s'],['Tình trạng','tinhTrang'],['Trừ vào CK kỳ','kyTru']];
+  return '<div class="the"><h2>Phí thanh toán trễ hạn</h2><p class="ghi">Theo thông báo của Đồng Tâm, ' + tru.length + ' hóa đơn thanh toán sau hạn bị tính phí 2% (tổng ' + tien(tong) +
+    '), Đồng Tâm đã trừ vào chiết khấu quý. <b>Em Linh chịu toàn bộ khoản này</b>, phần chiết khấu của đại lý giữ nguyên. ' +
+    'Các hóa đơn ghi "Đồng Tâm miễn" không bị tính phí. Để chiết khấu không bị trừ, mình cùng cố gắng thanh toán trước ngày đến hạn nhé.</p>' +
+    bang(cot, ds, null, theTre) + '</div>';
 }
 function coCot(ds, key) { return ds.some(function (d) { return d.hasOwnProperty(key); }); }
 
@@ -295,11 +318,15 @@ function veDoanhSo() {
   var cot = [['Kỳ','ky'],['DS đơn Em Linh giới thiệu','dsToi','s'],['DS đơn của đại lý','dsDL','s'],['Tổng DS tính thưởng','tongDS','s'],
     ['Mốc','moc','s'],['% đạt','ptDat','s'],['Còn cần thêm','conThieu','s'],['Trạng thái','trangThai'],['% CK','ptCK','s']];
   if (coCot(q, 'tienCK')) cot.push(['Tiền CK Đồng Tâm trả','tienCK','s']);
-  if (coCot(q, 'ckToi')) cot.push(['Phần Em Linh','ckToi','s'], ['Phần đại lý','ckDL','s']);
+  var phi = q.some(coPhi);
+  if (phi) cot.push(['Phí trễ hạn (Em Linh chịu)','phiTre','s'], ['CK Đồng Tâm trả thực tế','ckThucNhan','s']);
+  if (coCot(q, 'ckToi')) cot.push([phi ? 'Phần Em Linh (trước phí)' : 'Phần Em Linh','ckToi','s']);
+  if (phi && coCot(q, 'ckToiSauPhi')) cot.push(['Phần Em Linh sau phí','ckToiSauPhi','s']);
+  if (coCot(q, 'ckDL')) cot.push(['Phần đại lý','ckDL','s']);
   if (q.some(function (x) { return so(x.dsChuaPL) > 0; })) cot.push(['DS đang cập nhật nguồn','dsChuaPL','s']);
   $('tab-ds').innerHTML =
     '<div class="the"><h2>Theo quý</h2><p class="ghi">Mốc quý ' + esc(D.daiLy.mocQuy) + ' đ → chiết khấu ' + esc(D.daiLy.ckQuy) + '. Số liệu trước VAT, đơn giá linh hoạt (duyệt giá riêng) không tính chiết khấu.</p>' + bang(cot, q, null, theKy) + '</div>' +
-    '<div class="the"><h2>Theo năm (khoán)</h2><p class="ghi">Chỉ tiêu năm ' + esc(D.daiLy.mocNam) + ' đ → chiết khấu ' + esc(D.daiLy.ckNam) + '.</p>' + bang(cot, D.doanhSo.nam, null, theKy) + '</div>';
+    '<div class="the"><h2>Theo năm (khoán)</h2><p class="ghi">Chỉ tiêu năm ' + esc(D.daiLy.mocNam) + ' đ → chiết khấu ' + esc(D.daiLy.ckNam) + '.</p>' + bang(cot.filter(function (c) { return ['phiTre','ckThucNhan','ckToiSauPhi'].indexOf(c[1]) < 0; }), D.doanhSo.nam, null, theKy) + '</div>' + vePhiTre();
 }
 
 function veCongNo() {
