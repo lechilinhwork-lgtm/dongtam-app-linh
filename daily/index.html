@@ -230,7 +230,7 @@ function theDon(d) {
     (d.loaiGia && d.loaiGia !== 'Thường' ? ' · ' + esc(d.loaiGia) : '') + '</div></div>' +
     '<span class="chip ' + mauTrangThai(d.trangThai) + '">' + esc(d.trangThai) + '</span></div>' +
     '<div class="o-so">' + tien(so(d.vDT)) + '</div><div class="o-phu">Giá trị hóa đơn gồm VAT' + (giaTri(d.dsTruocVAT) ? ' · trước VAT ' + esc(d.dsTruocVAT) : '') + '</div>' +
-    dong2('Khách hàng', d.khachCuoi) + dong2('Khách chuyển khoản', d.vKH) + dong2('Chênh lệch', d.chenhLech) +
+    dong2('Khách hàng', d.khachCuoi) + dong2('Khách chuyển khoản', d.vKH) + (giaTri(d.vKH) ? dong2('Hóa đơn khách cần', d.loaiHD) : '') + dong2('Chênh lệch', d.chenhLech) +
     dong2('Đại lý chuyển lại Em Linh', d.toiDu) + dong2('Em Linh chuyển bù', d.toiThieu) + dong2('Còn lại', d.conLai) +
     (giaTri(d.matHang) ? '<div class="o-nho">' + esc(d.matHang) + '</div>' : '') +
     (giaTri(d.ghiChu) ? '<div class="o-nho">' + esc(d.ghiChu) + '</div>' : '') + '</div>';
@@ -307,9 +307,12 @@ function veTongQuan() {
   }
   h += '</div>';
   h += '<div class="the"><h2>Cách đọc số liệu</h2><p class="ghi" style="margin:0">' +
-    '• Doanh số tính thưởng = đơn Em Linh giới thiệu + đơn của đại lý, xét mốc trên giá trị trước VAT; tiền chiết khấu tính trên tổng gồm VAT.<br>' +
-    '• Với đơn Em Linh giới thiệu mà khách chuyển khoản vào đại lý: nếu khách chuyển nhiều hơn giá trị hóa đơn Đồng Tâm, đại lý giữ 20% phần chênh lệch (phí, thuế) và chuyển lại Em Linh 80%; nếu khách chuyển ít hơn, Em Linh chuyển bù phần còn thiếu cho đại lý.<br>' +
-    '• Có thể đối chiếu riêng từng đơn hoặc gộp theo tháng (các đơn trong tháng được bù trừ cho nhau).</p></div>';
+    '• <b>Doanh số tính thưởng</b> = đơn Em Linh giới thiệu + đơn của đại lý. Xét mốc theo giá trị trước VAT, tiền chiết khấu tính trên tổng gồm VAT.<br>' +
+    '• <b>Đơn Em Linh giới thiệu, khách chuyển khoản vào đại lý nhiều hơn hóa đơn Đồng Tâm:</b><br>' +
+    '&nbsp;&nbsp;– Khách cần hóa đơn <b>đúng mã</b> (đại lý xuất mã đó giá cao hơn giá Đồng Tâm): đại lý giữ 20% phần chênh, chuyển lại Em Linh 80%.<br>' +
+    '&nbsp;&nbsp;– Khách chỉ cần <b>đủ tổng tiền</b> hóa đơn: đại lý chuyển lại Em Linh toàn bộ phần chênh.<br>' +
+    '• Khách chuyển ít hơn hóa đơn Đồng Tâm: Em Linh chuyển bù phần chênh cho đại lý.<br>' +
+    '• Đối chiếu từng đơn hoặc gộp theo tháng.</p></div>';
   $('tab-tq').innerHTML = h;
 }
 
@@ -330,7 +333,7 @@ function veDoanhSo() {
 }
 
 function veCongNo() {
-  var cot = [['Tháng','ky'],['Đại lý chuyển lại Em Linh (80%)','toiDu','s'],['Em Linh chuyển bù','toiThieu','s'],['Bù trừ trong tháng','congNoRong','s'],
+  var cot = [['Tháng','ky'],['Đại lý chuyển lại Em Linh','toiDu','s'],['Em Linh chuyển bù','toiThieu','s'],['Bù trừ trong tháng','congNoRong','s'],
     ['Đã thanh toán theo đơn','daTTDon','s'],['Đã thanh toán theo tháng','daTTThang','s'],['Còn lại','conPhaiTT','s'],['Tình trạng','ketLuan'],['Đơn chờ khách chuyển khoản','donChoVKH','s']];
   var t = D.congNoThang.tong ? Object.assign({}, D.congNoThang.tong, { ky: 'Cộng' }) : null;
   $('tab-cn').innerHTML = '<div class="the"><h2>Đối chiếu chênh lệch theo tháng</h2>' +
