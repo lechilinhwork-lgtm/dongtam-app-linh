@@ -242,11 +242,12 @@ function theKy(x) {
     '<div class="o-so">' + tien(so(x.tongDS)) + '</div><div class="o-phu">Doanh số tính thưởng (trước VAT) · mốc ' + esc(x.moc) + '</div>' +
     '<div class="thanh' + (dat ? ' dat' : '') + '"><div style="width:' + ptBar(x.ptDat) + '%"></div></div>' +
     dong2('Đơn Em Linh giới thiệu', x.dsToi) + dong2('Đơn của đại lý', x.dsDL) + dong2('Đang cập nhật nguồn', x.dsChuaPL) +
-    dong2('% chiết khấu', x.ptCK) + dong2('Tiền CK Đồng Tâm trả', x.tienCK) +
+    dong2('% chiết khấu', x.ptCK) + dong2('Tiền CK Đồng Tâm trả', x.tienCK) + (so(x.tienCK) ? dong2('Thực giảm trên hóa đơn (gồm VAT)', giamVAT(x.tienCK)) : '') +
     (coPhi(x) ? dong2('Phí trễ hạn (Em Linh chịu)', x.phiTre) + dong2('CK Đồng Tâm trả thực tế', x.ckThucNhan) : '') +
     dong2(coPhi(x) ? 'Phần Em Linh (trước phí)' : 'Phần Em Linh', x.ckToi) + (coPhi(x) ? dong2('Phần Em Linh sau phí', x.ckToiSauPhi) : '') +
     dong2('Phần đại lý', x.ckDL) + '</div>';
 }
+function giamVAT(v) { return Math.round(so(v) * 1.08).toLocaleString('vi-VN'); }
 function coPhi(x) { return so(x.phiTre) !== 0; }
 function theTre(d) {
   var mien = d.tinhTrang === 'Đồng Tâm miễn';
@@ -320,7 +321,10 @@ function veDoanhSo() {
   var q = D.doanhSo.quy.filter(function (x) { return so(x.tongDS) > 0 || x === quyHienTai(); });
   var cot = [['Kỳ','ky'],['DS đơn Em Linh giới thiệu','dsToi','s'],['DS đơn của đại lý','dsDL','s'],['Tổng DS tính thưởng','tongDS','s'],
     ['Mốc','moc','s'],['% đạt','ptDat','s'],['Còn cần thêm','conThieu','s'],['Trạng thái','trangThai'],['% CK','ptCK','s']];
-  if (coCot(q, 'tienCK')) cot.push(['Tiền CK Đồng Tâm trả','tienCK','s']);
+  if (coCot(q, 'tienCK')) {
+    q.concat(D.doanhSo.nam).forEach(function (x) { if (so(x.tienCK)) x.giamHD = giamVAT(x.tienCK); });
+    cot.push(['Tiền CK Đồng Tâm trả','tienCK','s'], ['Thực giảm trên HĐ (gồm VAT)','giamHD','s']);
+  }
   var phi = q.some(coPhi);
   if (phi) cot.push(['Phí trễ hạn (Em Linh chịu)','phiTre','s'], ['CK Đồng Tâm trả thực tế','ckThucNhan','s']);
   if (coCot(q, 'ckToi')) cot.push([phi ? 'Phần Em Linh (trước phí)' : 'Phần Em Linh','ckToi','s']);
@@ -328,7 +332,9 @@ function veDoanhSo() {
   if (coCot(q, 'ckDL')) cot.push(['Phần đại lý','ckDL','s']);
   if (q.some(function (x) { return so(x.dsChuaPL) > 0; })) cot.push(['DS đang cập nhật nguồn','dsChuaPL','s']);
   $('tab-ds').innerHTML =
-    '<div class="the"><h2>Theo quý</h2><p class="ghi">Mốc quý ' + esc(D.daiLy.mocQuy) + ' đ → chiết khấu ' + esc(D.daiLy.ckQuy) + '. Số liệu trước VAT, đơn giá linh hoạt (duyệt giá riêng) không tính chiết khấu.</p>' + bang(cot, q, null, theKy) + '</div>' +
+    '<div class="the"><h2>Theo quý</h2><p class="ghi">Mốc quý ' + esc(D.daiLy.mocQuy) + ' đ → chiết khấu ' + esc(D.daiLy.ckQuy) + '. Số liệu trước VAT, đơn giá linh hoạt (duyệt giá riêng) không tính chiết khấu.</p>' +
+    '<p class="ghi"><b>Vì sao số giảm trên hóa đơn lớn hơn tiền chiết khấu?</b> Đồng Tâm tính chiết khấu trên tiền hàng trước VAT, rồi trừ thẳng vào tiền hàng trước khi cộng VAT 8%. Nên đại lý được giảm thêm phần VAT của khoản chiết khấu: thực giảm = chiết khấu × 1,08.<br>' +
+    'Ví dụ hóa đơn 26/11: tiền hàng 31.643.415 đ, chiết khấu 5.382.728 đ. Không chiết khấu phải trả 34.174.888 đ, có chiết khấu chỉ trả 28.361.542 đ, giảm 5.813.346 đ (5.382.728 chiết khấu + 430.618 VAT).</p>' + bang(cot, q, null, theKy) + '</div>' +
     '<div class="the"><h2>Theo năm (khoán)</h2><p class="ghi">Chỉ tiêu năm ' + esc(D.daiLy.mocNam) + ' đ → chiết khấu ' + esc(D.daiLy.ckNam) + '.</p>' + bang(cot.filter(function (c) { return ['phiTre','ckThucNhan','ckToiSauPhi'].indexOf(c[1]) < 0; }), D.doanhSo.nam, null, theKy) + '</div>' + vePhiTre();
 }
 
