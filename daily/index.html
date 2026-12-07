@@ -52,6 +52,42 @@
   .loc { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
   .loc input, .loc select { width:auto; flex:1; min-width:150px; padding:8px 10px; font-size:14px; border:1px solid var(--vien); border-radius:8px; }
   .trong { color:var(--phu); text-align:center; padding:20px; }
+  /* Thẻ dùng trên điện thoại (thay cho bảng) */
+  .ds-the { display:none; }
+  .o { border:1px solid var(--vien); border-radius:10px; padding:12px; margin-bottom:10px; background:#fff; }
+  .o-dau { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .o-ten { font-weight:600; font-size:15px; }
+  .o-phu { color:var(--phu); font-size:12.5px; margin-top:2px; }
+  .o-so { font-size:20px; font-weight:700; margin:8px 0 2px; font-variant-numeric:tabular-nums; }
+  .o-dong { display:flex; justify-content:space-between; gap:12px; font-size:13.5px; padding:5px 0; border-top:1px dashed var(--vien); }
+  .o-dong span:first-child { color:var(--phu); }
+  .o-dong span:last-child { text-align:right; font-variant-numeric:tabular-nums; font-weight:500; }
+  .o-nho { color:var(--phu); font-size:12.5px; margin-top:6px; line-height:1.45; }
+  .o.tong { background:#f3f6fb; border-color:#d6e2f2; }
+  .chip { flex:none; font-size:12px; padding:3px 8px; border-radius:10px; background:#eef3fa; color:var(--chinh); white-space:nowrap; }
+  .chip.tot { background:#e7f4ec; color:var(--tot); }
+  .chip.luuy { background:#fdf3e1; color:var(--luuy); }
+  .chip.xam { background:#f0f1f4; color:var(--phu); }
+  @media (max-width: 680px) {
+    body { font-size:15px; }
+    header { padding:12px 14px; padding-top:max(12px, env(safe-area-inset-top)); }
+    header h1 { font-size:16px; line-height:1.3; }
+    header button { padding:6px 10px; font-size:13px; }
+    main { padding:10px 12px 0; }
+    nav { position:sticky; top:0; z-index:5; background:var(--nen); margin:0 -12px 10px; padding:8px 12px; box-shadow:0 1px 0 var(--vien); scrollbar-width:none; }
+    nav::-webkit-scrollbar { display:none; }
+    nav button { padding:9px 14px; font-size:14px; }
+    .the { padding:14px; border-radius:12px; margin-bottom:12px; }
+    .luoi { grid-template-columns:1fr; gap:12px; }
+    .so { font-size:26px; }
+    .cuon { display:none; }
+    .ds-the { display:block; }
+    .loc { flex-direction:column; }
+    .loc input, .loc select { width:100%; min-width:0; padding:11px 12px; font-size:16px; }
+    #manDangNhap { margin:0 auto; min-height:100vh; display:flex; flex-direction:column; justify-content:center; padding:16px; }
+    .nut { padding:14px; font-size:16px; }
+    footer { padding-bottom:max(28px, env(safe-area-inset-bottom)); }
+  }
   footer { text-align:center; color:var(--phu); font-size:12.5px; padding:10px 16px 28px; line-height:1.6; }
 </style>
 </head>
@@ -60,6 +96,7 @@
 <!-- ĐĂNG NHẬP -->
 <div id="manDangNhap">
   <div class="the">
+    <img src="../logo-dongtam.png" alt="Đồng Tâm" style="height:40px;display:block;margin-bottom:12px">
     <h2>Đối chiếu doanh số & công nợ</h2>
     <p class="ghi">Kính chào Quý đại lý. Quý đại lý nhập mật khẩu Em Linh đã gửi để xem số liệu. Máy sẽ nhớ đăng nhập 90 ngày.</p>
     <form id="formDN">
@@ -157,17 +194,55 @@ function taiDuLieu() {
 $('nav').addEventListener('click', function (e) {
   var t = e.target.getAttribute('data-tab'); if (!t) return;
   [].forEach.call($('nav').children, function (b) { b.classList.toggle('dang', b === e.target); });
+  e.target.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  window.scrollTo(0, 0);
   ['tq','ds','cn','dh','tt'].forEach(function (k) { $('tab-' + k).classList.toggle('an', k !== t); });
 });
 
-function bang(cot, dong, tong) {
+function giaTri(v) { return !(v == null || v === '' || v === '-'); }
+function theMacDinh(cot, d, laTong) {
+  var h = '<div class="o' + (laTong ? ' tong' : '') + '"><div class="o-ten">' + esc(d[cot[0][1]]) + '</div>';
+  cot.slice(1).forEach(function (c) { if (giaTri(d[c[1]])) h += '<div class="o-dong"><span>' + esc(c[0]) + '</span><span>' + esc(d[c[1]]) + '</span></div>'; });
+  return h + '</div>';
+}
+function bang(cot, dong, tong, veThe) {
   if (!dong.length) return '<div class="trong">Chưa có số liệu.</div>';
   var h = '<div class="cuon"><table><thead><tr>' + cot.map(function (c) { return '<th>' + esc(c[0]) + '</th>'; }).join('') + '</tr></thead><tbody>';
   dong.forEach(function (d) {
     h += '<tr>' + cot.map(function (c) { var v = d[c[1]]; return '<td class="' + (c[2] || '') + '">' + esc(v == null || v === '' ? '' : v) + '</td>'; }).join('') + '</tr>';
   });
   if (tong) h += '<tr class="tong">' + cot.map(function (c) { var v = tong[c[1]]; return '<td class="' + (c[2] || '') + '">' + esc(v == null ? '' : v) + '</td>'; }).join('') + '</tr>';
-  return h + '</tbody></table></div>';
+  h += '</tbody></table></div><div class="ds-the">';
+  if (tong) h += theMacDinh(cot, tong, true);
+  dong.forEach(function (d) { h += veThe ? veThe(d) : theMacDinh(cot, d); });
+  return h + '</div>';
+}
+function mauTrangThai(t) {
+  t = String(t || '');
+  if (/^Đạt|xong|Khớp/.test(t)) return 'tot';
+  if (/Chờ|Chưa đạt|cập nhật/.test(t)) return 'luuy';
+  if (/đại lý$/.test(t) && /^Đơn/.test(t)) return 'xam';
+  return '';
+}
+function dong2(nhan, v) { return giaTri(v) ? '<div class="o-dong"><span>' + esc(nhan) + '</span><span>' + esc(v) + '</span></div>' : ''; }
+function theDon(d) {
+  return '<div class="o"><div class="o-dau"><div><div class="o-ten">' + esc(d.maDon) + '</div><div class="o-phu">' + esc(d.ngay) + ' · ' + esc(d.nguon) +
+    (d.loaiGia && d.loaiGia !== 'Thường' ? ' · ' + esc(d.loaiGia) : '') + '</div></div>' +
+    '<span class="chip ' + mauTrangThai(d.trangThai) + '">' + esc(d.trangThai) + '</span></div>' +
+    '<div class="o-so">' + tien(so(d.vDT)) + '</div><div class="o-phu">Giá trị hóa đơn gồm VAT' + (giaTri(d.dsTruocVAT) ? ' · trước VAT ' + esc(d.dsTruocVAT) : '') + '</div>' +
+    dong2('Khách hàng', d.khachCuoi) + dong2('Khách chuyển khoản', d.vKH) + dong2('Chênh lệch', d.chenhLech) +
+    dong2('Đại lý chuyển lại Em Linh', d.toiDu) + dong2('Em Linh chuyển bù', d.toiThieu) + dong2('Còn lại', d.conLai) +
+    (giaTri(d.matHang) ? '<div class="o-nho">' + esc(d.matHang) + '</div>' : '') +
+    (giaTri(d.ghiChu) ? '<div class="o-nho">' + esc(d.ghiChu) + '</div>' : '') + '</div>';
+}
+function theKy(x) {
+  var dat = /^Đạt/.test(x.trangThai);
+  return '<div class="o"><div class="o-dau"><div class="o-ten">' + esc(x.ky) + '</div><span class="chip ' + (dat ? 'tot' : 'luuy') + '">' +
+    esc(dat ? 'Đã đạt mốc' : 'Còn ' + tien(so(x.conThieu))) + '</span></div>' +
+    '<div class="o-so">' + tien(so(x.tongDS)) + '</div><div class="o-phu">Doanh số tính thưởng (trước VAT) · mốc ' + esc(x.moc) + '</div>' +
+    '<div class="thanh' + (dat ? ' dat' : '') + '"><div style="width:' + ptBar(x.ptDat) + '%"></div></div>' +
+    dong2('Đơn Em Linh giới thiệu', x.dsToi) + dong2('Đơn của đại lý', x.dsDL) + dong2('Đang cập nhật nguồn', x.dsChuaPL) +
+    dong2('% chiết khấu', x.ptCK) + dong2('Tiền CK Đồng Tâm trả', x.tienCK) + dong2('Phần Em Linh', x.ckToi) + dong2('Phần đại lý', x.ckDL) + '</div>';
 }
 function coCot(ds, key) { return ds.some(function (d) { return d.hasOwnProperty(key); }); }
 
@@ -223,8 +298,8 @@ function veDoanhSo() {
   if (coCot(q, 'ckToi')) cot.push(['Phần Em Linh','ckToi','s'], ['Phần đại lý','ckDL','s']);
   if (q.some(function (x) { return so(x.dsChuaPL) > 0; })) cot.push(['DS đang cập nhật nguồn','dsChuaPL','s']);
   $('tab-ds').innerHTML =
-    '<div class="the"><h2>Theo quý</h2><p class="ghi">Mốc quý ' + esc(D.daiLy.mocQuy) + ' đ → chiết khấu ' + esc(D.daiLy.ckQuy) + '. Số liệu trước VAT, đơn giá linh hoạt (duyệt giá riêng) không tính chiết khấu.</p>' + bang(cot, q) + '</div>' +
-    '<div class="the"><h2>Theo năm (khoán)</h2><p class="ghi">Chỉ tiêu năm ' + esc(D.daiLy.mocNam) + ' đ → chiết khấu ' + esc(D.daiLy.ckNam) + '.</p>' + bang(cot, D.doanhSo.nam) + '</div>';
+    '<div class="the"><h2>Theo quý</h2><p class="ghi">Mốc quý ' + esc(D.daiLy.mocQuy) + ' đ → chiết khấu ' + esc(D.daiLy.ckQuy) + '. Số liệu trước VAT, đơn giá linh hoạt (duyệt giá riêng) không tính chiết khấu.</p>' + bang(cot, q, null, theKy) + '</div>' +
+    '<div class="the"><h2>Theo năm (khoán)</h2><p class="ghi">Chỉ tiêu năm ' + esc(D.daiLy.mocNam) + ' đ → chiết khấu ' + esc(D.daiLy.ckNam) + '.</p>' + bang(cot, D.doanhSo.nam, null, theKy) + '</div>';
 }
 
 function veCongNo() {
@@ -240,7 +315,7 @@ function veDonHang() {
   var ds = D.donHang;
   var thang = ds.map(function (d) { return d.thang; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
   var h = '<div class="the"><h2>Đơn hàng (' + ds.length + ' hóa đơn)</h2><div class="loc">' +
-    '<input id="timDon" placeholder="Tìm số HĐ, khách hàng, mặt hàng…">' +
+    '<input id="timDon" type="search" placeholder="Tìm số HĐ, khách hàng, mặt hàng…">' +
     '<select id="locThang"><option value="">Tất cả tháng</option>' + thang.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + '</select>' +
     '<select id="locNguon"><option value="">Mọi nguồn đơn</option><option>Em Linh giới thiệu</option><option>Đại lý</option></select></div><div id="bangDon"></div></div>';
   $('tab-dh').innerHTML = h;
@@ -265,7 +340,7 @@ function veBangDon() {
   if (coCot(ds, 'ghiChu')) cot.push(['Ghi chú','ghiChu','dai']);
   var tong = { maDon: 'Cộng ' + ds.length + ' HĐ', vDT: tien(ds.reduce(function (a, d) { return a + so(d.vDT); }, 0)).replace(' đ',''),
     dsTruocVAT: tien(ds.reduce(function (a, d) { return a + so(d.dsTruocVAT); }, 0)).replace(' đ','') };
-  $('bangDon').innerHTML = bang(cot, ds, ds.length ? tong : null);
+  $('bangDon').innerHTML = bang(cot, ds, ds.length ? tong : null, theDon);
 }
 
 function veThanhToan() {
