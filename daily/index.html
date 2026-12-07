@@ -61,12 +61,10 @@
 <div id="manDangNhap">
   <div class="the">
     <h2>Đối chiếu doanh số & công nợ</h2>
-    <p class="ghi">Kính chào Quý đại lý. Vui lòng đăng nhập bằng mã khách hàng Đồng Tâm và mật khẩu Em Linh đã gửi riêng cho Quý đại lý.</p>
+    <p class="ghi">Kính chào Quý đại lý. Quý đại lý nhập mật khẩu Em Linh đã gửi để xem số liệu. Máy sẽ nhớ đăng nhập 90 ngày.</p>
     <form id="formDN">
-      <label for="maKH">Mã khách hàng Đồng Tâm</label>
-      <input id="maKH" inputmode="numeric" autocomplete="username" placeholder="Mã khách hàng 6 số" required>
       <label for="matKhau">Mật khẩu</label>
-      <input id="matKhau" type="password" autocomplete="current-password" required>
+      <input id="matKhau" type="password" inputmode="numeric" autocomplete="current-password" required autofocus>
       <button class="nut" id="nutDN" type="submit">Đăng nhập</button>
       <div class="loi" id="loiDN"></div>
     </form>
@@ -111,7 +109,7 @@ function goi(action, data, ok, loi) {
     .catch(function () { loi && loi(); });
 }
 
-var TOKEN = sessionStorage.getItem('dl_token') || '';
+var TOKEN = localStorage.getItem('dl_token') || '';
 var D = null;
 
 function $(id) { return document.getElementById(id); }
@@ -129,10 +127,10 @@ function ptBar(s) { var n = parseFloat(String(s).replace('%','').replace(',','.'
 $('formDN').addEventListener('submit', function (e) {
   e.preventDefault();
   $('nutDN').disabled = true; $('loiDN').textContent = '';
-  goi('dangNhap', { maKH: $('maKH').value, matKhau: $('matKhau').value }, function (r) {
+  goi('dangNhap', { matKhau: $('matKhau').value }, function (r) {
     $('nutDN').disabled = false;
     if (!r.ok) { $('loiDN').textContent = r.loi; return; }
-    TOKEN = r.token; sessionStorage.setItem('dl_token', TOKEN);
+    TOKEN = r.token; localStorage.setItem('dl_token', TOKEN);
     $('matKhau').value = '';
     taiDuLieu();
   }, function () {
@@ -142,7 +140,7 @@ $('formDN').addEventListener('submit', function (e) {
 
 $('nutThoat').addEventListener('click', function () {
   goi('dangXuat', { token: TOKEN });
-  TOKEN = ''; sessionStorage.removeItem('dl_token'); D = null;
+  TOKEN = ''; localStorage.removeItem('dl_token'); D = null;
   $('manChinh').classList.add('an'); $('manDangNhap').classList.remove('an');
 });
 
@@ -150,7 +148,7 @@ function taiDuLieu() {
   $('manDangNhap').classList.add('an'); $('manChinh').classList.remove('an');
   $('tenDL').textContent = 'Đang tải số liệu…';
   goi('layDuLieu', { token: TOKEN }, function (r) {
-    if (!r.ok) { if (r.hetPhien) { sessionStorage.removeItem('dl_token'); $('manChinh').classList.add('an'); $('manDangNhap').classList.remove('an'); $('loiDN').textContent = r.loi; } return; }
+    if (!r.ok) { if (r.hetPhien) { localStorage.removeItem('dl_token'); $('manChinh').classList.add('an'); $('manDangNhap').classList.remove('an'); $('loiDN').textContent = r.loi; } return; }
     D = r; veTatCa();
   }, function () { $('tenDL').textContent = 'Chưa tải được số liệu, Quý đại lý tải lại trang giúp em ạ.'; });
 }
@@ -176,7 +174,7 @@ function coCot(ds, key) { return ds.some(function (d) { return d.hasOwnProperty(
 // ---------- Vẽ ----------
 function veTatCa() {
   $('tenDL').textContent = D.daiLy.ten;
-  $('phuDe').textContent = 'Mã KH Đồng Tâm ' + D.daiLy.maKH + ' · Cập nhật ' + D.capNhat;
+  $('phuDe').textContent = 'Cập nhật ' + D.capNhat;
   veTongQuan(); veDoanhSo(); veCongNo(); veDonHang(); veThanhToan();
 }
 
