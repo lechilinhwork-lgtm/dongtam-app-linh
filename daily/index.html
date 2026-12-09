@@ -207,31 +207,43 @@ function ptBar(s) { var n = parseFloat(String(s).replace('%','').replace(',','.'
 // ---------- Đăng nhập ----------
 $('formDN').addEventListener('submit', function (e) {
   e.preventDefault();
-  $('nutDN').disabled = true; $('loiDN').textContent = '';
+  $('nutDN').disabled = true; $('nutDN').textContent = 'Đang mở số liệu…'; $('loiDN').textContent = '';
   goi('dangNhap', { matKhau: $('matKhau').value }, function (r) {
-    $('nutDN').disabled = false;
+    $('nutDN').disabled = false; $('nutDN').textContent = 'Đăng nhập';
     if (!r.ok) { $('loiDN').textContent = r.loi; return; }
     TOKEN = r.token; localStorage.setItem('dl_token', TOKEN);
     $('matKhau').value = '';
-    taiDuLieu();
+    if (r.duLieu && r.duLieu.ok) { hienDuLieu(r.duLieu); } else taiDuLieu();
   }, function () {
-    $('nutDN').disabled = false; $('loiDN').textContent = 'Không kết nối được, Quý đại lý thử lại giúp em ạ.';
+    $('nutDN').disabled = false; $('nutDN').textContent = 'Đăng nhập'; $('loiDN').textContent = 'Không kết nối được, Quý đại lý thử lại giúp em ạ.';
   });
 });
 
 $('nutThoat').addEventListener('click', function () {
   goi('dangXuat', { token: TOKEN });
-  TOKEN = ''; localStorage.removeItem('dl_token'); D = null;
+  TOKEN = ''; localStorage.removeItem('dl_token'); localStorage.removeItem('dl_data'); D = null;
   $('manChinh').classList.add('an'); $('manDangNhap').classList.remove('an');
 });
 
+function hienDuLieu(r) {
+  $('manDangNhap').classList.add('an'); $('manChinh').classList.remove('an');
+  D = r; veTatCa();
+  try { localStorage.setItem('dl_data', JSON.stringify(r)); } catch (e) {}
+}
+// Mở app: hiện ngay số liệu lần trước (nếu có), rồi cập nhật ngầm.
 function taiDuLieu() {
   $('manDangNhap').classList.add('an'); $('manChinh').classList.remove('an');
-  $('tenDL').textContent = 'Đang tải số liệu…';
+  var cu = null; try { cu = JSON.parse(localStorage.getItem('dl_data') || 'null'); } catch (e) {}
+  if (cu && cu.ok) { D = cu; veTatCa(); $('phuDe').textContent = 'Đang cập nhật số liệu mới…'; }
+  else $('tenDL').textContent = 'Đang tải số liệu…';
   goi('layDuLieu', { token: TOKEN }, function (r) {
-    if (!r.ok) { if (r.hetPhien) { localStorage.removeItem('dl_token'); $('manChinh').classList.add('an'); $('manDangNhap').classList.remove('an'); $('loiDN').textContent = r.loi; } return; }
-    D = r; veTatCa();
-  }, function () { $('tenDL').textContent = 'Chưa tải được số liệu, Quý đại lý tải lại trang giúp em ạ.'; });
+    if (!r.ok) { if (r.hetPhien) { localStorage.removeItem('dl_token'); localStorage.removeItem('dl_data'); $('manChinh').classList.add('an'); $('manDangNhap').classList.remove('an'); $('loiDN').textContent = r.loi; } return; }
+    var tab = (document.querySelector('nav button.dang') || {}).getAttribute ? document.querySelector('nav button.dang').getAttribute('data-tab') : 'tq';
+    var cuon = window.scrollY;
+    hienDuLieu(r);
+    if (tab !== 'tq') { ['tq','ds','cn','dh','tt'].forEach(function (k) { $('tab-' + k).classList.toggle('an', k !== tab); }); window.scrollTo(0, cuon); }
+  }, function () { if (cu) $('phuDe').textContent = 'Cập nhật ' + cu.capNhat + ' · chưa kết nối được, đang xem số liệu lần trước';
+                   else $('tenDL').textContent = 'Chưa tải được số liệu, Quý đại lý tải lại trang giúp em ạ.'; });
 }
 
 // ---------- Tab ----------
