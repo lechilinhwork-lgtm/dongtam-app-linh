@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <title>Đối chiếu đại lý – Đồng Tâm</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="../logo-dongtam.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   :root { --nen:#f5f6f8; --the:#fff; --chu:#1d2433; --phu:#5b6577; --vien:#e3e6eb; --chinh:#0f5fa8; --tot:#1d7a46; --luuy:#b26a00; }
@@ -18,6 +17,7 @@
   main { max-width:1100px; margin:0 auto; padding:16px; }
   .the { background:var(--the); border:1px solid var(--vien); border-radius:10px; padding:16px; margin-bottom:14px; }
   .the h2 { margin:0 0 4px; font-size:16px; }
+  summary { cursor:pointer; font-size:15px; }
   .ghi { color:var(--phu); font-size:13px; margin:0 0 12px; line-height:1.5; }
   /* Đăng nhập */
   #manDangNhap { max-width:380px; margin:8vh auto; }
@@ -52,6 +52,86 @@
   .loc { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
   .loc input, .loc select { width:auto; flex:1; min-width:150px; padding:8px 10px; font-size:14px; border:1px solid var(--vien); border-radius:8px; }
   .trong { color:var(--phu); text-align:center; padding:20px; }
+  /* Thẻ dùng trên điện thoại (thay cho bảng) */
+  .ds-the { display:none; }
+  .o { border:1px solid var(--vien); border-radius:10px; padding:12px; margin-bottom:10px; background:#fff; }
+  .o-dau { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .o-ten { font-weight:600; font-size:15px; }
+  .o-phu { color:var(--phu); font-size:12.5px; margin-top:2px; }
+  .o-so { font-size:20px; font-weight:700; margin:8px 0 2px; font-variant-numeric:tabular-nums; }
+  .o-dong { display:flex; justify-content:space-between; gap:12px; font-size:13.5px; padding:5px 0; border-top:1px dashed var(--vien); }
+  .o-dong span:first-child { color:var(--phu); }
+  .o-dong span:last-child { text-align:right; font-variant-numeric:tabular-nums; font-weight:500; }
+  .o-nho { color:var(--phu); font-size:12.5px; margin-top:6px; line-height:1.45; }
+  .o.tong { background:#f3f6fb; border-color:#d6e2f2; }
+  .chip { flex:none; font-size:12px; padding:3px 8px; border-radius:10px; background:#eef3fa; color:var(--chinh); white-space:nowrap; }
+  .chip.tot { background:#e7f4ec; color:var(--tot); }
+  .chip.luuy { background:#fdf3e1; color:var(--luuy); }
+  .chip.xam { background:#f0f1f4; color:var(--phu); }
+  nav .ngan, nav svg { display:none; }
+  .xemthem { display:none; }
+  @media (max-width: 680px) {
+    :root { --nen:#eef1f6; }
+    body { font-size:15px; padding-bottom:calc(68px + env(safe-area-inset-bottom)); -webkit-tap-highlight-color:transparent; }
+    header { background:linear-gradient(135deg,#0d4f8f,#1873c9); padding:14px 16px 16px; padding-top:max(14px, env(safe-area-inset-top)); align-items:flex-start; }
+    header h1 { font-size:17px; line-height:1.3; }
+    header small { font-size:12px; opacity:.8; margin-top:4px; }
+    header button { padding:6px 11px; font-size:13px; border-radius:16px; background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.35); }
+    main { padding:12px 12px 0; }
+    /* Thanh tab dưới đáy như ứng dụng */
+    nav { position:fixed; left:0; right:0; bottom:0; z-index:20; margin:0; gap:0; background:rgba(255,255,255,.97); backdrop-filter:blur(8px);
+          border-top:1px solid var(--vien); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); overflow:visible; box-shadow:0 -4px 16px rgba(20,40,80,.06); }
+    nav button { flex:1; min-width:0; border:0; background:none; border-radius:10px; padding:4px 2px; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:11px; color:#7a8496; }
+    nav button svg { display:block; width:23px; height:23px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+    nav button span { pointer-events:none; white-space:nowrap; }
+    nav .dai { display:none; } nav .ngan { display:inline; }
+    nav button.dang { background:none; color:var(--chinh); font-weight:600; }
+    nav button.dang svg { stroke-width:2.2; }
+    /* Khối nội dung: bỏ khung lồng khung, để thẻ con nổi trên nền */
+    .the { background:none; border:0; padding:0; margin-bottom:20px; border-radius:0; }
+    .the h2 { font-size:17px; margin:2px 2px 6px; }
+    .ghi { margin:0 2px 12px; font-size:13px; }
+    .ghi.gon:not(.mo) { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-bottom:2px; }
+    .xemthem { display:inline-block; background:none; border:0; color:var(--chinh); font-size:13px; font-weight:600; padding:2px 2px 10px; cursor:pointer; }
+    .o, .the.noi { background:#fff; border:0; border-radius:16px; padding:14px 16px; margin-bottom:10px; box-shadow:0 1px 2px rgba(20,40,80,.06), 0 4px 14px rgba(20,40,80,.05); }
+    .o.tong { background:#e8f1fb; box-shadow:none; }
+    .o-ten { font-size:15.5px; }
+    .o-so { font-size:22px; }
+    .o-dong { border-top:1px solid #f0f2f5; padding:7px 0; font-size:14px; }
+    .chip { font-size:12px; padding:4px 10px; border-radius:12px; }
+    .luoi { grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px; }
+    .luoi .the { background:#fff; border-radius:16px; padding:14px; margin:0; box-shadow:0 1px 2px rgba(20,40,80,.06), 0 4px 14px rgba(20,40,80,.05); }
+    .luoi .the .so { font-size:18px; }
+    .luoi .the.hero { grid-column:1 / -1; background:linear-gradient(135deg,#0f5fa8,#2b86d6); color:#fff; padding:18px; }
+    .luoi .the.hero .so { font-size:30px; }
+    .luoi .the.hero .nhan { color:rgba(255,255,255,.85); }
+    .luoi .the.hero .thanh { background:rgba(255,255,255,.25); height:10px; border-radius:5px; }
+    .luoi .the.hero .thanh > div { background:#fff; }
+    .luoi .the.hero .the-tag { background:rgba(255,255,255,.2); color:#fff; }
+    .luoi .the.rong { grid-column:1 / -1; }
+    .so { font-size:26px; }
+    .thanh { height:8px; border-radius:4px; }
+    .cuon { display:none; }
+    .ds-the { display:block; }
+    .loc { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .loc input { grid-column:1 / -1; }
+    .loc input, .loc select { width:100%; min-width:0; padding:11px 12px; font-size:16px; border:0; border-radius:12px; background:#fff; box-shadow:0 1px 2px rgba(20,40,80,.06); }
+    details.huongdan { background:#fff; border-radius:16px; padding:14px 16px; box-shadow:0 1px 2px rgba(20,40,80,.06); }
+    /* Đăng nhập */
+    #manDangNhap { margin:0; max-width:none; min-height:100vh; display:flex; flex-direction:column; justify-content:flex-start; padding:0;
+                   background:linear-gradient(180deg,#0d4f8f 0,#1873c9 260px,var(--nen) 260px); }
+    #manDangNhap .dau { color:#fff; text-align:center; padding:calc(64px + env(safe-area-inset-top)) 24px 36px; }
+    #manDangNhap .dau .logo { width:72px; height:72px; border-radius:20px; background:#fff; display:flex; align-items:center; justify-content:center; margin:0 auto 14px; box-shadow:0 6px 18px rgba(0,0,0,.15); }
+    #manDangNhap .dau .logo img { max-width:56px; max-height:56px; }
+    #manDangNhap .dau h2 { margin:0; font-size:20px; }
+    #manDangNhap .dau p { margin:6px 0 0; opacity:.85; font-size:13.5px; }
+    #manDangNhap .the { background:#fff; margin:0 16px; padding:22px 20px; border-radius:20px; box-shadow:0 8px 28px rgba(20,40,80,.12); }
+    #manDangNhap .the > img, #manDangNhap .the > h2 { display:none !important; }
+    #manDangNhap input { padding:14px; font-size:20px; letter-spacing:3px; text-align:center; border-radius:12px; background:#f5f7fa; }
+    .nut { padding:15px; font-size:16px; border-radius:12px; }
+    footer { padding:6px 20px 20px; }
+  }
+  @media (min-width: 681px) { #manDangNhap .dau { display:none; } }
   footer { text-align:center; color:var(--phu); font-size:12.5px; padding:10px 16px 28px; line-height:1.6; }
 </style>
 </head>
@@ -59,14 +139,13 @@
 
 <!-- ĐĂNG NHẬP -->
 <div id="manDangNhap">
+  <div class="dau"><h2>Đối chiếu doanh số & công nợ</h2><p>Dành riêng cho Quý đại lý của Em Linh</p></div>
   <div class="the">
     <h2>Đối chiếu doanh số & công nợ</h2>
-    <p class="ghi">Kính chào Quý đại lý. Vui lòng đăng nhập bằng mã khách hàng Đồng Tâm và mật khẩu Em Linh đã gửi riêng cho Quý đại lý.</p>
+    <p class="ghi">Kính chào Quý đại lý. Quý đại lý nhập mật khẩu Em Linh đã gửi để xem số liệu. Máy sẽ nhớ đăng nhập 90 ngày.</p>
     <form id="formDN">
-      <label for="maKH">Mã khách hàng Đồng Tâm</label>
-      <input id="maKH" inputmode="numeric" autocomplete="username" placeholder="Mã khách hàng 6 số" required>
       <label for="matKhau">Mật khẩu</label>
-      <input id="matKhau" type="password" autocomplete="current-password" required>
+      <input id="matKhau" type="password" inputmode="numeric" autocomplete="current-password" required autofocus>
       <button class="nut" id="nutDN" type="submit">Đăng nhập</button>
       <div class="loi" id="loiDN"></div>
     </form>
@@ -82,11 +161,11 @@
   </header>
   <main>
     <nav id="nav">
-      <button data-tab="tq" class="dang">Tổng quan</button>
-      <button data-tab="ds">Doanh số & chiết khấu</button>
-      <button data-tab="cn">Đối chiếu chênh lệch</button>
-      <button data-tab="dh">Đơn hàng</button>
-      <button data-tab="tt">Lịch sử thanh toán</button>
+      <button data-tab="tq" class="dang"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span class="dai">Tổng quan</span><span class="ngan">Tổng quan</span></button>
+      <button data-tab="ds"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg><span class="dai">Doanh số & chiết khấu</span><span class="ngan">Chiết khấu</span></button>
+      <button data-tab="cn"><svg viewBox="0 0 24 24"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/></svg><span class="dai">Đối chiếu chênh lệch</span><span class="ngan">Đối chiếu</span></button>
+      <button data-tab="dh"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span class="dai">Đơn hàng</span><span class="ngan">Đơn hàng</span></button>
+      <button data-tab="tt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="dai">Lịch sử thanh toán</span><span class="ngan">Thanh toán</span></button>
     </nav>
     <section id="tab-tq"></section>
     <section id="tab-ds" class="an"></section>
@@ -111,7 +190,7 @@ function goi(action, data, ok, loi) {
     .catch(function () { loi && loi(); });
 }
 
-var TOKEN = sessionStorage.getItem('dl_token') || '';
+var TOKEN = localStorage.getItem('dl_token') || '';
 var D = null;
 
 function $(id) { return document.getElementById(id); }
@@ -129,10 +208,10 @@ function ptBar(s) { var n = parseFloat(String(s).replace('%','').replace(',','.'
 $('formDN').addEventListener('submit', function (e) {
   e.preventDefault();
   $('nutDN').disabled = true; $('loiDN').textContent = '';
-  goi('dangNhap', { maKH: $('maKH').value, matKhau: $('matKhau').value }, function (r) {
+  goi('dangNhap', { matKhau: $('matKhau').value }, function (r) {
     $('nutDN').disabled = false;
     if (!r.ok) { $('loiDN').textContent = r.loi; return; }
-    TOKEN = r.token; sessionStorage.setItem('dl_token', TOKEN);
+    TOKEN = r.token; localStorage.setItem('dl_token', TOKEN);
     $('matKhau').value = '';
     taiDuLieu();
   }, function () {
@@ -142,7 +221,7 @@ $('formDN').addEventListener('submit', function (e) {
 
 $('nutThoat').addEventListener('click', function () {
   goi('dangXuat', { token: TOKEN });
-  TOKEN = ''; sessionStorage.removeItem('dl_token'); D = null;
+  TOKEN = ''; localStorage.removeItem('dl_token'); D = null;
   $('manChinh').classList.add('an'); $('manDangNhap').classList.remove('an');
 });
 
@@ -150,34 +229,103 @@ function taiDuLieu() {
   $('manDangNhap').classList.add('an'); $('manChinh').classList.remove('an');
   $('tenDL').textContent = 'Đang tải số liệu…';
   goi('layDuLieu', { token: TOKEN }, function (r) {
-    if (!r.ok) { if (r.hetPhien) { sessionStorage.removeItem('dl_token'); $('manChinh').classList.add('an'); $('manDangNhap').classList.remove('an'); $('loiDN').textContent = r.loi; } return; }
+    if (!r.ok) { if (r.hetPhien) { localStorage.removeItem('dl_token'); $('manChinh').classList.add('an'); $('manDangNhap').classList.remove('an'); $('loiDN').textContent = r.loi; } return; }
     D = r; veTatCa();
   }, function () { $('tenDL').textContent = 'Chưa tải được số liệu, Quý đại lý tải lại trang giúp em ạ.'; });
 }
 
 // ---------- Tab ----------
 $('nav').addEventListener('click', function (e) {
-  var t = e.target.getAttribute('data-tab'); if (!t) return;
-  [].forEach.call($('nav').children, function (b) { b.classList.toggle('dang', b === e.target); });
+  var b0 = e.target.closest('button'); if (!b0) return;
+  var t = b0.getAttribute('data-tab');
+  [].forEach.call($('nav').children, function (b) { b.classList.toggle('dang', b === b0); });
+  window.scrollTo(0, 0);
   ['tq','ds','cn','dh','tt'].forEach(function (k) { $('tab-' + k).classList.toggle('an', k !== t); });
 });
 
-function bang(cot, dong, tong) {
+function giaTri(v) { return !(v == null || v === '' || v === '-'); }
+function theMacDinh(cot, d, laTong) {
+  var h = '<div class="o' + (laTong ? ' tong' : '') + '"><div class="o-ten">' + esc(d[cot[0][1]]) + '</div>';
+  cot.slice(1).forEach(function (c) { if (giaTri(d[c[1]])) h += '<div class="o-dong"><span>' + esc(c[0]) + '</span><span>' + esc(d[c[1]]) + '</span></div>'; });
+  return h + '</div>';
+}
+function bang(cot, dong, tong, veThe) {
   if (!dong.length) return '<div class="trong">Chưa có số liệu.</div>';
   var h = '<div class="cuon"><table><thead><tr>' + cot.map(function (c) { return '<th>' + esc(c[0]) + '</th>'; }).join('') + '</tr></thead><tbody>';
   dong.forEach(function (d) {
     h += '<tr>' + cot.map(function (c) { var v = d[c[1]]; return '<td class="' + (c[2] || '') + '">' + esc(v == null || v === '' ? '' : v) + '</td>'; }).join('') + '</tr>';
   });
   if (tong) h += '<tr class="tong">' + cot.map(function (c) { var v = tong[c[1]]; return '<td class="' + (c[2] || '') + '">' + esc(v == null ? '' : v) + '</td>'; }).join('') + '</tr>';
-  return h + '</tbody></table></div>';
+  h += '</tbody></table></div><div class="ds-the">';
+  if (tong) h += theMacDinh(cot, tong, true);
+  dong.forEach(function (d) { h += veThe ? veThe(d) : theMacDinh(cot, d); });
+  return h + '</div>';
+}
+function mauTrangThai(t) {
+  t = String(t || '');
+  if (/^Đạt|xong|Khớp/.test(t)) return 'tot';
+  if (/Chờ|Chưa đạt|cập nhật/.test(t)) return 'luuy';
+  if (/đại lý$/.test(t) && /^Đơn/.test(t)) return 'xam';
+  return '';
+}
+function dong2(nhan, v) { return giaTri(v) ? '<div class="o-dong"><span>' + esc(nhan) + '</span><span>' + esc(v) + '</span></div>' : ''; }
+function theDon(d) {
+  return '<div class="o"><div class="o-dau"><div><div class="o-ten">' + esc(d.maDon) + '</div><div class="o-phu">' + esc(d.ngay) + ' · ' + esc(d.nguon) +
+    (d.loaiGia && d.loaiGia !== 'Thường' ? ' · ' + esc(d.loaiGia) : '') + '</div></div>' +
+    '<span class="chip ' + mauTrangThai(d.trangThai) + '">' + esc(d.trangThai) + '</span></div>' +
+    '<div class="o-so">' + tien(so(d.vDT)) + '</div><div class="o-phu">Giá trị hóa đơn gồm VAT' + (giaTri(d.dsTruocVAT) ? ' · trước VAT ' + esc(d.dsTruocVAT) : '') + '</div>' +
+    dong2('Khách hàng', d.khachCuoi) + dong2('Khách chuyển khoản', d.vKH) + (giaTri(d.vKH) ? dong2('Hóa đơn khách cần', d.loaiHD) : '') + dong2('Chênh lệch', d.chenhLech) +
+    dong2('Đại lý chuyển lại Em Linh', d.toiDu) + dong2('Em Linh chuyển bù', d.toiThieu) + dong2('Còn lại', d.conLai) +
+    (giaTri(d.matHang) ? '<div class="o-nho">' + esc(d.matHang) + '</div>' : '') +
+    (giaTri(d.ghiChu) ? '<div class="o-nho">' + esc(d.ghiChu) + '</div>' : '') + '</div>';
+}
+function theKy(x) {
+  var dat = /^Đạt/.test(x.trangThai);
+  return '<div class="o"><div class="o-dau"><div class="o-ten">' + esc(x.ky) + '</div><span class="chip ' + (dat ? 'tot' : 'luuy') + '">' +
+    esc(dat ? 'Đã đạt mốc' : 'Còn ' + tien(so(x.conThieu))) + '</span></div>' +
+    '<div class="o-so">' + tien(so(x.tongDS)) + '</div><div class="o-phu">Doanh số tính thưởng (trước VAT) · mốc ' + esc(x.moc) + '</div>' +
+    '<div class="thanh' + (dat ? ' dat' : '') + '"><div style="width:' + ptBar(x.ptDat) + '%"></div></div>' +
+    dong2('Đơn Em Linh giới thiệu', x.dsToi) + dong2('Đơn của đại lý', x.dsDL) + dong2('Đang cập nhật nguồn', x.dsChuaPL) +
+    dong2('% chiết khấu', x.ptCK) + dong2('Tiền CK Đồng Tâm trả', x.tienCK) + (so(x.tienCK) ? dong2('Thực giảm trên hóa đơn (gồm VAT)', giamVAT(x.tienCK)) : '') +
+    (coPhi(x) ? dong2('Phí trễ hạn (Em Linh chịu)', x.phiTre) + dong2('CK Đồng Tâm trả thực tế', x.ckThucNhan) : '') +
+    dong2(coPhi(x) ? 'Phần Em Linh (trước phí)' : 'Phần Em Linh', x.ckToi) + (coPhi(x) ? dong2('Phần Em Linh sau phí', x.ckToiSauPhi) : '') +
+    dong2('Phần đại lý', x.ckDL) + '</div>';
+}
+function giamVAT(v) { return Math.round(so(v) * 1.08).toLocaleString('vi-VN'); }
+function coPhi(x) { return so(x.phiTre) !== 0; }
+function theTre(d) {
+  var mien = d.tinhTrang === 'Đồng Tâm miễn';
+  return '<div class="o"><div class="o-dau"><div><div class="o-ten">HĐ ' + esc(d.soHD) + '</div><div class="o-phu">Ngày HĐ ' + esc(d.ngayHD) +
+    ' · đến hạn ' + esc(d.ngayDenHan) + '</div></div><span class="chip ' + (mien ? 'tot' : 'xam') + '">' + esc(d.tinhTrang) + '</span></div>' +
+    dong2('Giá trị hóa đơn', d.giaTri) + dong2('Ngày thanh toán', d.ngayTT) + dong2('Số ngày trễ', d.soNgayTre) +
+    dong2(mien ? 'Khoản 2% (được miễn)' : 'Khoản 2% (Em Linh chịu)', d.khoan2) + (mien ? '' : dong2('Trừ vào CK kỳ', d.kyTru)) + '</div>';
+}
+function vePhiTre() {
+  var ds = D.phiTreHan || [];
+  if (!ds.length) return '';
+  var tru = ds.filter(function (d) { return d.tinhTrang !== 'Đồng Tâm miễn'; });
+  var tong = tru.reduce(function (a, d) { return a + so(d.khoan2); }, 0);
+  var cot = [['Số HĐ','soHD'],['Ngày HĐ','ngayHD'],['Đến hạn','ngayDenHan'],['Ngày TT','ngayTT'],['Số ngày trễ','soNgayTre','s'],
+    ['Giá trị HĐ','giaTri','s'],['Khoản 2%','khoan2','s'],['Tình trạng','tinhTrang'],['Trừ vào CK kỳ','kyTru']];
+  return '<div class="the"><h2>Phí thanh toán trễ hạn</h2><p class="ghi">Theo thông báo của Đồng Tâm, ' + tru.length + ' hóa đơn thanh toán sau hạn bị tính phí 2% (tổng ' + tien(tong) +
+    '), Đồng Tâm đã trừ vào chiết khấu quý. <b>Em Linh chịu toàn bộ khoản này</b>, phần chiết khấu của đại lý giữ nguyên. ' +
+    'Các hóa đơn ghi "Đồng Tâm miễn" không bị tính phí. Để chiết khấu không bị trừ, mình cùng cố gắng thanh toán trước ngày đến hạn nhé.</p>' +
+    bang(cot, ds, null, theTre) + '</div>';
 }
 function coCot(ds, key) { return ds.some(function (d) { return d.hasOwnProperty(key); }); }
 
 // ---------- Vẽ ----------
 function veTatCa() {
   $('tenDL').textContent = D.daiLy.ten;
-  $('phuDe').textContent = 'Mã KH Đồng Tâm ' + D.daiLy.maKH + ' · Cập nhật ' + D.capNhat;
+  $('phuDe').textContent = 'Cập nhật ' + D.capNhat;
   veTongQuan(); veDoanhSo(); veCongNo(); veDonHang(); veThanhToan();
+  [].forEach.call(document.querySelectorAll('main .ghi'), function (g) {
+    if (g.closest('details') || g.textContent.length < 150) return;
+    g.classList.add('gon');
+    var n = document.createElement('button'); n.className = 'xemthem'; n.textContent = 'Xem thêm';
+    n.onclick = function () { var mo = g.classList.toggle('mo'); n.textContent = mo ? 'Thu gọn' : 'Xem thêm'; };
+    g.after(n);
+  });
 }
 
 function quyHienTai() {
@@ -185,35 +333,39 @@ function quyHienTai() {
   return q.length ? q[q.length - 1] : (D.doanhSo.quy[D.doanhSo.quy.length - 1] || null);
 }
 
-function theTienDo(tieuDe, x, ck) {
+function trieu(n) { return (Math.round(n / 1e5) / 10).toLocaleString('vi-VN') + ' tr'; }
+function theTienDo(tieuDe, x, ck, cls) {
   if (!x) return '';
-  var dat = /^Đạt/.test(x.trangThai);
+  var dat = /^Đạt/.test(x.trangThai), nho = cls === 'nho';
   var thieu = so(x.conThieu);
-  return '<div class="the"><div class="nhan">' + esc(tieuDe) + ' · ' + esc(x.ky) + '</div>' +
+  return '<div class="the ' + (cls || '') + '"><div class="nhan">' + esc(tieuDe) + ' · ' + esc(x.ky) + '</div>' +
     '<div class="so">' + tien(so(x.tongDS)) + '</div>' +
-    '<div class="nhan">Mốc ' + tien(so(x.moc)) + ' (trước VAT) · chiết khấu ' + esc(ck) + '</div>' +
+    '<div class="nhan">' + (nho ? 'Mốc ' + trieu(so(x.moc)) + ' · CK ' + esc(ck) : 'Mốc ' + tien(so(x.moc)) + ' (trước VAT) · chiết khấu ' + esc(ck)) + '</div>' +
     '<div class="thanh' + (dat ? ' dat' : '') + '"><div style="width:' + ptBar(x.ptDat) + '%"></div></div>' +
-    (dat ? '<span class="the-tag tot">Đã đạt mốc · ' + esc(x.ptDat) + '</span>'
-         : '<span class="the-tag luuy">Còn ' + tien(thieu) + ' nữa là đạt mốc</span>') + '</div>';
+    (dat ? '<span class="the-tag tot">' + (nho ? 'Đã đạt · ' : 'Đã đạt mốc · ') + esc(x.ptDat) + '</span>'
+         : '<span class="the-tag luuy">Còn ' + (nho ? trieu(thieu) : tien(thieu) + ' nữa là đạt mốc') + '</span>') + '</div>';
 }
 
 function veTongQuan() {
   var t = D.congNoThang.tong, h = '<div class="luoi">';
-  h += theTienDo('Doanh số quý', quyHienTai(), D.daiLy.ckQuy);
-  h += theTienDo('Doanh số năm', D.doanhSo.nam[0], D.daiLy.ckNam);
+  h += theTienDo('Doanh số quý', quyHienTai(), D.daiLy.ckQuy, 'hero');
+  h += theTienDo('Doanh số năm', D.doanhSo.nam[0], D.daiLy.ckNam, 'nho');
   if (t) {
     var n = so(t.conPhaiTT);
-    h += '<div class="the"><div class="nhan">Đối chiếu chênh lệch còn lại</div>' +
+    h += '<div class="the nho"><div class="nhan">Chênh lệch còn lại</div>' +
       '<div class="so">' + tien(Math.abs(n)) + '</div>' +
       '<div class="nhan">' + (n > 0 ? 'Đại lý chuyển lại Em Linh' : n < 0 ? 'Em Linh chuyển bù đại lý' : 'Hiện chưa có khoản cần thanh toán') + '</div>' +
       (t.ketLuan && t.ketLuan.indexOf(n > 0 ? 'Đại lý chuyển lại' : n < 0 ? 'Em Linh chuyển bù' : '\u0000') !== 0
         ? '<div style="margin-top:10px"><span class="the-tag">' + esc(t.ketLuan) + '</span></div>' : '') + '</div>';
   }
   h += '</div>';
-  h += '<div class="the"><h2>Cách đọc số liệu</h2><p class="ghi" style="margin:0">' +
-    '• Doanh số tính thưởng = đơn Em Linh giới thiệu + đơn của đại lý, xét mốc trên giá trị trước VAT; tiền chiết khấu tính trên tổng gồm VAT.<br>' +
-    '• Với đơn Em Linh giới thiệu mà khách chuyển khoản vào đại lý: nếu khách chuyển nhiều hơn giá trị hóa đơn Đồng Tâm, đại lý giữ 20% phần chênh lệch (phí, thuế) và chuyển lại Em Linh 80%; nếu khách chuyển ít hơn, Em Linh chuyển bù phần còn thiếu cho đại lý.<br>' +
-    '• Có thể đối chiếu riêng từng đơn hoặc gộp theo tháng (các đơn trong tháng được bù trừ cho nhau).</p></div>';
+  h += '<details class="the huongdan"><summary><b>Cách đọc số liệu</b></summary><p class="ghi" style="margin:10px 0 0">' +
+    '• <b>Doanh số tính thưởng</b> = đơn Em Linh giới thiệu + đơn của đại lý. Xét mốc và tính tiền chiết khấu đều trên giá trị trước VAT (đúng cách Đồng Tâm tính).<br>' +
+    '• <b>Đơn Em Linh giới thiệu, khách chuyển khoản vào đại lý nhiều hơn hóa đơn Đồng Tâm:</b><br>' +
+    '&nbsp;&nbsp;– Khách chỉ cần <b>hóa đơn tổng</b> (đủ tổng tiền, không cần đúng mã): đại lý hỗ trợ xuất số tổng từ hóa đơn tồn, Em Linh nhận lại <b>toàn bộ</b> phần chênh.<br>' +
+    '&nbsp;&nbsp;– Khách cần hóa đơn <b>đúng mã, đúng số tiền</b> cao hơn giá Đồng Tâm xuất: đại lý giữ 20% phần chênh (thuế, phí xuất hóa đơn), Em Linh nhận lại 80%.<br>' +
+    '• Khách chuyển ít hơn hóa đơn Đồng Tâm: Em Linh chuyển bù phần chênh cho đại lý.<br>' +
+    '• Đối chiếu từng đơn hoặc gộp theo tháng.</p></details>';
   $('tab-tq').innerHTML = h;
 }
 
@@ -221,16 +373,25 @@ function veDoanhSo() {
   var q = D.doanhSo.quy.filter(function (x) { return so(x.tongDS) > 0 || x === quyHienTai(); });
   var cot = [['Kỳ','ky'],['DS đơn Em Linh giới thiệu','dsToi','s'],['DS đơn của đại lý','dsDL','s'],['Tổng DS tính thưởng','tongDS','s'],
     ['Mốc','moc','s'],['% đạt','ptDat','s'],['Còn cần thêm','conThieu','s'],['Trạng thái','trangThai'],['% CK','ptCK','s']];
-  if (coCot(q, 'tienCK')) cot.push(['Tiền CK Đồng Tâm trả','tienCK','s']);
-  if (coCot(q, 'ckToi')) cot.push(['Phần Em Linh','ckToi','s'], ['Phần đại lý','ckDL','s']);
+  if (coCot(q, 'tienCK')) {
+    q.concat(D.doanhSo.nam).forEach(function (x) { if (so(x.tienCK)) x.giamHD = giamVAT(x.tienCK); });
+    cot.push(['Tiền CK Đồng Tâm trả','tienCK','s'], ['Thực giảm trên HĐ (gồm VAT)','giamHD','s']);
+  }
+  var phi = q.some(coPhi);
+  if (phi) cot.push(['Phí trễ hạn (Em Linh chịu)','phiTre','s'], ['CK Đồng Tâm trả thực tế','ckThucNhan','s']);
+  if (coCot(q, 'ckToi')) cot.push([phi ? 'Phần Em Linh (trước phí)' : 'Phần Em Linh','ckToi','s']);
+  if (phi && coCot(q, 'ckToiSauPhi')) cot.push(['Phần Em Linh sau phí','ckToiSauPhi','s']);
+  if (coCot(q, 'ckDL')) cot.push(['Phần đại lý','ckDL','s']);
   if (q.some(function (x) { return so(x.dsChuaPL) > 0; })) cot.push(['DS đang cập nhật nguồn','dsChuaPL','s']);
   $('tab-ds').innerHTML =
-    '<div class="the"><h2>Theo quý</h2><p class="ghi">Mốc quý ' + esc(D.daiLy.mocQuy) + ' đ → chiết khấu ' + esc(D.daiLy.ckQuy) + '. Số liệu trước VAT, đơn giá linh hoạt (duyệt giá riêng) không tính chiết khấu.</p>' + bang(cot, q) + '</div>' +
-    '<div class="the"><h2>Theo năm (khoán)</h2><p class="ghi">Chỉ tiêu năm ' + esc(D.daiLy.mocNam) + ' đ → chiết khấu ' + esc(D.daiLy.ckNam) + '.</p>' + bang(cot, D.doanhSo.nam) + '</div>';
+    '<div class="the"><h2>Theo quý</h2><p class="ghi">Mốc quý ' + esc(D.daiLy.mocQuy) + ' đ → chiết khấu ' + esc(D.daiLy.ckQuy) + '. Số liệu trước VAT, đơn giá linh hoạt (duyệt giá riêng) không tính chiết khấu.</p>' +
+    '<p class="ghi"><b>Vì sao số giảm trên hóa đơn lớn hơn tiền chiết khấu?</b> Đồng Tâm tính chiết khấu trên tiền hàng trước VAT, rồi trừ thẳng vào tiền hàng trước khi cộng VAT 8%. Nên đại lý được giảm thêm phần VAT của khoản chiết khấu: thực giảm = chiết khấu × 1,08.<br>' +
+    'Ví dụ hóa đơn 26/11: tiền hàng 31.643.415 đ, chiết khấu 5.382.728 đ. Không chiết khấu phải trả 34.174.888 đ, có chiết khấu chỉ trả 28.361.542 đ, giảm 5.813.346 đ (5.382.728 chiết khấu + 430.618 VAT).</p>' + bang(cot, q, null, theKy) + '</div>' +
+    '<div class="the"><h2>Theo năm (khoán)</h2><p class="ghi">Chỉ tiêu năm ' + esc(D.daiLy.mocNam) + ' đ → chiết khấu ' + esc(D.daiLy.ckNam) + '.</p>' + bang(cot.filter(function (c) { return ['phiTre','ckThucNhan','ckToiSauPhi'].indexOf(c[1]) < 0; }), D.doanhSo.nam, null, theKy) + '</div>' + vePhiTre();
 }
 
 function veCongNo() {
-  var cot = [['Tháng','ky'],['Đại lý chuyển lại Em Linh (80%)','toiDu','s'],['Em Linh chuyển bù','toiThieu','s'],['Bù trừ trong tháng','congNoRong','s'],
+  var cot = [['Tháng','ky'],['Đại lý chuyển lại Em Linh','toiDu','s'],['Em Linh chuyển bù','toiThieu','s'],['Bù trừ trong tháng','congNoRong','s'],
     ['Đã thanh toán theo đơn','daTTDon','s'],['Đã thanh toán theo tháng','daTTThang','s'],['Còn lại','conPhaiTT','s'],['Tình trạng','ketLuan'],['Đơn chờ khách chuyển khoản','donChoVKH','s']];
   var t = D.congNoThang.tong ? Object.assign({}, D.congNoThang.tong, { ky: 'Cộng' }) : null;
   $('tab-cn').innerHTML = '<div class="the"><h2>Đối chiếu chênh lệch theo tháng</h2>' +
@@ -242,7 +403,7 @@ function veDonHang() {
   var ds = D.donHang;
   var thang = ds.map(function (d) { return d.thang; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
   var h = '<div class="the"><h2>Đơn hàng (' + ds.length + ' hóa đơn)</h2><div class="loc">' +
-    '<input id="timDon" placeholder="Tìm số HĐ, khách hàng, mặt hàng…">' +
+    '<input id="timDon" type="search" placeholder="Tìm số HĐ, khách hàng, mặt hàng…">' +
     '<select id="locThang"><option value="">Tất cả tháng</option>' + thang.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + '</select>' +
     '<select id="locNguon"><option value="">Mọi nguồn đơn</option><option>Em Linh giới thiệu</option><option>Đại lý</option></select></div><div id="bangDon"></div></div>';
   $('tab-dh').innerHTML = h;
@@ -267,7 +428,7 @@ function veBangDon() {
   if (coCot(ds, 'ghiChu')) cot.push(['Ghi chú','ghiChu','dai']);
   var tong = { maDon: 'Cộng ' + ds.length + ' HĐ', vDT: tien(ds.reduce(function (a, d) { return a + so(d.vDT); }, 0)).replace(' đ',''),
     dsTruocVAT: tien(ds.reduce(function (a, d) { return a + so(d.dsTruocVAT); }, 0)).replace(' đ','') };
-  $('bangDon').innerHTML = bang(cot, ds, ds.length ? tong : null);
+  $('bangDon').innerHTML = bang(cot, ds, ds.length ? tong : null, theDon);
 }
 
 function veThanhToan() {
