@@ -12,7 +12,13 @@ const SUA = {
   '8080_DONGVAN010-FP-H+-08.jpg': '8080DONGVAN009-FP-H+',
   '8080_DONGVAN010-FP-H+-09.jpg': '8080DONGVAN010-FP-H+',
   'VAMCOTAY005.jpg': '3060VAMCOTAY005',
-  '4040_COTTOLA.jpg': 'COTTOLA'
+  '4040_COTTOLA.jpg': 'COTTOLA',
+  // Cùng mẫu, app ghi mã khác (anh Linh xác nhận 2026-12-13)
+  '8080_FANSIPAN001-FP-H+.jpg': 'DTD8080FANSIPAN001-FP-H+',
+  '8080_NAPOLEON003-H+.jpg': 'DTD8080NAPOLEON003-H+',
+  '8080_NAPOLEON004-H+.jpg': 'DTD8080NAPOLEON004-H+',
+  '8080_TRUONGSON002-FP-H+.jpg': 'DTD8080TRUONGSON002-FP-H+',
+  'D3060ROXY003.jpg': 'D3060AROXY003'
 };
 // GIỮ LẠI, không đưa lên: hình khác hẳn viên gạch thật có tem mã đó (so với ảnh chụp trong app 2026-12-13).
 // Công ty sửa ảnh xong thì xoá mã khỏi danh sách này rồi chạy lại.
@@ -37,6 +43,7 @@ async function quet(id, p) {
   if (ds.length < 100) throw new Error('Chỉ thấy ' + ds.length + ' ảnh - dừng, không ghi đè');
   const out = {}, boQua = [];
   ds.forEach(x => {
+    if (/^NGOIPHUKIEN_NGOI(NOC|RIA)\./.test(x.t)) return;   // ảnh chung không ghi màu: anh Linh bảo bỏ
     let ten = SUA[x.t];
     if (!ten) {
       ten = x.t.replace(/\.\w+$/, '').trim();
