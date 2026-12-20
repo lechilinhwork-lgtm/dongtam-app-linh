@@ -1736,7 +1736,7 @@ function render(){
   if(q) list=list.filter(function(p){return p.ma.toUpperCase().includes(q)||p.kc.includes(q);});
   // Bộ lọc dọc desktop: khoảng giá lẻ + chương trình
   if(curLocGia) list=list.filter(khopLocGia);
-  if(curLocCT.cl||curLocCT.sale) list=list.filter(khopLocCT);
+  if(curLocCT.cl||curLocCT.sale||curLocCT.xuan) list=list.filter(khopLocCT);
   // Sắp xếp theo tồn kho nhiều nhất (nút 📦 Tồn nhiều cạnh bộ lọc)
   // Đến hết 03/08/2026 (chương trình CT1/CT2 hiện tại kết thúc): ưu tiên
   // đẩy SKU đang Sale/Xả kho lên đầu để đẩy hàng tồn trước khi hết hạn.
@@ -1792,7 +1792,7 @@ function render(){
     var priceNs=p.ns>0?p.ns.toLocaleString('vi-VN')+'đ':'–';
     var imgUrl=timAnh(p.ma)||'';
     var isDesktop=window.innerWidth>=768;
-    var div=document.createElement('div'); div.className='mk';
+    var div=document.createElement('div'); div.className='mk'; div.dataset.ma=p.ma;
     if(isDesktop){
       // Desktop: ảnh nhỏ trái ~30%, thông tin đầy đủ bên phải
       div.style.cssText='cursor:pointer;overflow:hidden;display:flex;flex-direction:column;padding:0 !important';
