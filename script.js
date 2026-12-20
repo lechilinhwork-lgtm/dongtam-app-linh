@@ -4676,6 +4676,31 @@ function doLogin(){
   // không còn danh sách tài khoản/mật khẩu plaintext trong code frontend.
   btn.textContent = '⏳ Đang kiểm tra...';
   btn.disabled = true;
+  // Mã máy + vị trí theo mạng (tỉnh/TP, nhà mạng) gửi kèm để giới hạn số máy / biết máy ở đâu
+  _tbViTriMang(function(vt){ _doLoginGui(u, pw, vt); });
+}
+function _tbMaMay(){
+  var id=''; try{ id=localStorage.getItem('dt_nk_id')||''; }catch(e){}
+  if(!/^[a-z0-9]{6,40}$/.test(id)){ id=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); try{ localStorage.setItem('dt_nk_id',id); }catch(e){} }
+  return id;
+}
+function _tbLoaiMay(){
+  var u=navigator.userAgent||'', os=/iPhone|iPad/.test(u)?'iPhone/iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':'Khác';
+  var tr=/Zalo/i.test(u)?'Zalo':/FBAN|FBAV/.test(u)?'Facebook':/Edg\//.test(u)?'Edge':/CriOS|Chrome/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'';
+  var m=u.match(/Android [\d.]+; ([^;)]+)/); return os+(m&&!/^K$/.test(m[1])?' '+m[1].trim():'')+(tr?' · '+tr:'');
+}
+function _tbViTriMang(cb){
+  var xong=false; function ve(v){ if(!xong){ xong=true; cb(v||{}); } }
+  setTimeout(ve,2500);
+  try{ fetch('https://ipwho.is/?fields=success,city,region,connection,latitude,longitude&lang=vi').then(function(r){return r.json();}).then(function(j){
+    if(!j||!j.success) return ve();
+    ve({vt:[j.city,j.region].filter(Boolean).join(', '), nm:(j.connection&&(j.connection.isp||j.connection.org))||'', ll:(j.latitude!=null&&j.longitude!=null)?j.latitude.toFixed(3)+','+j.longitude.toFixed(3):''});
+  }).catch(function(){ ve(); }); }catch(e){ ve(); }
+}
+function _doLoginGui(u, pw, vt){
+  var APPS_URL='https://script.google.com/macros/s/AKfycbyrO8symCYOkWsGG0nRWPF7gpndC3mzEVUk15UvWrA0O81ZUumW-kX_gEOZhtCJ34bMVQ/exec';
+  var errEl = document.getElementById('login-err');
+  var btn = document.getElementById('btn-login');
 
   var cbName = '_cb_' + Date.now();
   var s = document.createElement('script');
@@ -4685,7 +4710,7 @@ function doLogin(){
     errEl.textContent = '❌ Sai tài khoản hoặc mật khẩu!';
     if(s.parentNode) s.parentNode.removeChild(s);
     delete window[cbName];
-  }, 8000);
+  }, 15000);
 
   window[cbName] = function(data){
     clearTimeout(t);
@@ -4696,6 +4721,10 @@ function doLogin(){
     if(data && data.status==='ok'){
       saveSession({u:u, name:data.name, role:data.role, token:data.token||'', tenCty:data.tenCty, mst:data.mst, diaChi:data.diaChi, email:data.email, tenKH:data.tenKH, khoPhuTrach:data.khoPhuTrach, sdt:data.sdt||'', dl:data.duanLabel||'', rg:data.rieng||0, gg:data.giamGia?1:0});
       showApp(data.name);
+      if(data.gps) _tbXinGPS(APPS_URL, data.token);
+    } else if(data && (data.code==='du_may'||data.code==='can_tai_lai')){
+      errEl.textContent = '⚠️ '+data.msg;
+      if(data.code==='du_may') _tbMoDeLaiTT(APPS_URL, u, data.msg);
     } else {
       errEl.textContent = '❌ Sai tài khoản hoặc mật khẩu!';
       document.getElementById('inp-pass').value = '';
@@ -4705,10 +4734,58 @@ function doLogin(){
   var url = APPS_URL + '?action=login'
     + '&username=' + encodeURIComponent(u)
     + '&password=' + encodeURIComponent(pw)
+    + '&tb=' + encodeURIComponent(_tbMaMay())
+    + '&tbn=' + encodeURIComponent(_tbLoaiMay())
+    + '&vt=' + encodeURIComponent(vt.vt||'')
+    + '&nm=' + encodeURIComponent(vt.nm||'')
+    + '&ll=' + encodeURIComponent(vt.ll||'')
     + '&k=' + encodeURIComponent(APP_KEY)
     + '&callback=' + encodeURIComponent(cbName);
   s.src = url;
   document.head.appendChild(s);
+}
+function _tbGoi(url, cb){
+  var n='_tb_'+Date.now(), sc=document.createElement('script');
+  window[n]=function(r){ delete window[n]; sc.remove(); cb&&cb(r); };
+  sc.onerror=function(){ delete window[n]; sc.remove(); cb&&cb(null); };
+  sc.src=url+'&callback='+n; document.head.appendChild(sc);
+}
+// Tài khoản có "Theo dõi GPS" = Có: xin vị trí GPS 1 lần sau khi đăng nhập (từ chối cũng ghi lại)
+function _tbXinGPS(APPS_URL, token){
+  if(!navigator.geolocation) return;
+  var goc=APPS_URL+'?action=viTriGPS&k='+encodeURIComponent(APP_KEY)+'&t='+encodeURIComponent(token||'')+'&tb='+encodeURIComponent(_tbMaMay());
+  navigator.geolocation.getCurrentPosition(function(p){
+    _tbGoi(goc+'&ll='+p.coords.latitude.toFixed(5)+','+p.coords.longitude.toFixed(5)+'&sai='+Math.round(p.coords.accuracy||0));
+  }, function(){ _tbGoi(goc+'&ll='); }, {enableHighAccuracy:true, timeout:15000, maximumAge:60000});
+}
+// Máy thứ 3 bị chặn: khung để lại thông tin
+function _tbMoDeLaiTT(APPS_URL, u, msg){
+  var cu=document.getElementById('tb-ov'); if(cu) cu.remove();
+  var ov=document.createElement('div'); ov.id='tb-ov';
+  ov.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+  var o='width:100%;box-sizing:border-box;padding:11px;border:1px solid #ccc;border-radius:10px;font-size:16px;margin-top:8px;font-family:inherit';
+  ov.innerHTML='<div style="background:#fff;border-radius:16px;max-width:400px;width:100%;padding:18px;font-family:inherit">'
+    +'<div style="font-size:16px;font-weight:800;color:#C0232A">📱 Tài khoản đã đủ số máy</div>'
+    +'<div style="font-size:14px;color:#444;margin-top:6px;line-height:1.45"></div>'
+    +'<input id="tb-ten" placeholder="Họ tên của bạn" style="'+o+'">'
+    +'<input id="tb-sdt" type="tel" inputmode="tel" placeholder="Số điện thoại" style="'+o+'">'
+    +'<textarea id="tb-lydo" rows="2" placeholder="Lý do (vd: đổi điện thoại mới)" style="'+o+'"></textarea>'
+    +'<div id="tb-loi" style="color:#C0232A;font-size:13px;min-height:18px;margin-top:6px"></div>'
+    +'<div style="display:flex;gap:8px;margin-top:4px"><button type="button" id="tb-dong" style="flex:1;min-height:46px;border:1px solid #ccc;background:#fff;border-radius:10px;font-weight:700;font-family:inherit">Đóng</button>'
+    +'<button type="button" id="tb-gui" style="flex:2;min-height:46px;border:0;background:#C0232A;color:#fff;border-radius:10px;font-weight:800;font-family:inherit">Gửi thông tin</button></div></div>';
+  ov.querySelector('div div:nth-child(2)').textContent=msg;
+  document.body.appendChild(ov);
+  ov.querySelector('#tb-dong').onclick=function(){ ov.remove(); };
+  ov.querySelector('#tb-gui').onclick=function(){
+    var ten=ov.querySelector('#tb-ten').value.trim(), sdt=ov.querySelector('#tb-sdt').value.replace(/\D/g,''), ly=ov.querySelector('#tb-lydo').value.trim();
+    if(!ten||!/^0\d{9}$/.test(sdt)){ ov.querySelector('#tb-loi').textContent='Vui lòng nhập họ tên và số điện thoại 10 số.'; return; }
+    var b=this; b.disabled=true; b.textContent='⏳ Đang gửi...';
+    _tbGoi(APPS_URL+'?action=deLaiThongTin&k='+encodeURIComponent(APP_KEY)+'&username='+encodeURIComponent(u)+'&tb='+encodeURIComponent(_tbMaMay())
+      +'&ten='+encodeURIComponent(ten)+'&sdt='+sdt+'&lydo='+encodeURIComponent(ly), function(r){
+      if(r&&r.status==='ok'){ ov.querySelector('div').innerHTML='<div style="font-size:16px;font-weight:800;color:#2E7D32">✅ Đã gửi thông tin</div><div style="font-size:14px;color:#444;margin:8px 0 14px">Quản lý sẽ kiểm tra và mở máy cho bạn.</div><button type="button" onclick="this.closest(\'#tb-ov\').remove()" style="width:100%;min-height:46px;border:0;background:#C0232A;color:#fff;border-radius:10px;font-weight:800;font-family:inherit">Đóng</button>'; }
+      else { b.disabled=false; b.textContent='Gửi thông tin'; ov.querySelector('#tb-loi').textContent='Gửi chưa được, thử lại nhé.'; }
+    });
+  };
 }
 
 
