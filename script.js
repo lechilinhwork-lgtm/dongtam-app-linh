@@ -4875,6 +4875,12 @@ function gasWarmUp(){
   document.head.appendChild(s);
 }
 
+// Phiên đăng nhập hết hạn ở máy chủ (đổi máy, huỷ phiên cũ...) -> báo rõ + mời đăng nhập lại
+function phienHetHan(){
+  if(window._phienHetBao) return; window._phienHetBao=1;
+  alert('Phiên đăng nhập đã hết hạn. Anh/chị vui lòng đăng nhập lại để xem tồn kho và giá đại lý.');
+  try{ doLogout(); }catch(e){ location.reload(); }
+}
 function doLogout(){
   localStorage.removeItem(SESSION_KEY);
   sessionStorage.removeItem(SESSION_KEY);
@@ -6019,6 +6025,7 @@ function fetchTonKhoChiTiet(lanThu){
       if(typeof render==='function') render();
       if(typeof renderSale==='function') renderSale();
     }
+    else if(res&&res.msg==='need_login'){ tkLoadingBanner(false); phienHetHan(); }
     else { tkLoadingBanner(false); bangBaoTai('Chưa tải được tồn kho'+(res&&res.msg?': '+String(res.msg).slice(0,120):'.'), function(){ fetchTonKhoChiTiet(0); }); }
     tonKhoLoaded=true;
     _refreshTonKhoModalIfOpen();
