@@ -28,6 +28,12 @@
   +'.uim-acc>summary{padding:10px 12px;font-weight:700;font-size:13px;cursor:pointer;list-style:none;display:flex;justify-content:space-between}'
   +'.uim-acc>summary::-webkit-details-marker{display:none}.uim-acc>summary::after{content:"▾";color:var(--t2)}.uim-acc[open]>summary::after{content:"▴"}'
   +'.uim-acc>div{padding:0 10px 8px}'
+  +'.ui-moi #ctx-dp{display:none!important}'
+  +'#uim-ct{background:var(--bg1);border:1.5px solid #F3C4C6;border-radius:12px;padding:8px 10px;margin:0 0 10px}'
+  +'.uim-h{font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--red);margin-bottom:4px}'
+  +'.uim-r{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;align-items:center;padding:7px 0;border-top:1px solid var(--bd)}.uim-r:first-of-type{border-top:0}'
+  +'.uim-t{font-weight:700;font-size:13px;line-height:1.3}.uim-t small{display:block;font-weight:400;font-size:11px;color:var(--t2)}'
+  +'.uim-g{text-align:right}.uim-g small{display:block;font-size:10.5px;color:var(--t2)}.uim-g b{font-size:14.5px;color:var(--red2);font-variant-numeric:tabular-nums}'
   +'.ui-moi #dp-footer>*:not(.dp-footer-btns){display:none!important}'
   +'.ui-moi #dp-footer .dp-footer-btns>*{display:none!important}'
   +'.ui-moi #dp-footer .dp-footer-btns>#dp-zalo-btn,.ui-moi #dp-footer .dp-footer-btns>.uim-them,.ui-moi #dp-footer .dp-footer-btns>.uim-more{display:flex!important}'
@@ -87,23 +93,36 @@
   function veGiaTot(ma){
     dungKhung(); dongSheet();
     var best=document.getElementById('uim-best'), acc=document.getElementById('uim-acc'); if(!best) return;
+    acc.style.display='none';   // chi tiết cũ giữ ẩn - đã có bảng giá chương trình luôn hiện
     var lab=document.getElementById('dp-gia-dl-label'); if(lab) lab.textContent='BÁO GIÁ THƯỜNG (GIÁ BẢNG)';
-    var nk=so('dp-nhan'), c=[];
+    var nk=so('dp-nhan'), L=[];
     var saleHien=document.getElementById('dp-sale-section').style.display!=='none';
     if(saleHien && document.getElementById('dp-sale-grid-wrap').style.display!=='none'){
       var p=(typeof DATA!=='undefined')&&DATA.find(function(x){return x.ma===ma;});
-      var ten=(p&&p._fromCT==='CT2')?'Xả kho tháng '+thangHienTai():'Sale tháng '+thangHienTai();
-      if(so('dp-ns')) c.push({g:so('dp-ns'),d:'nhận kho',t:ten});
+      var ten=(p&&p._fromCT==='CT2')?'Xả kho T'+thangHienTai():'Sale T'+thangHienTai();
+      if(so('dp-ns')||so('dp-gs')) L.push({t:'🔥 '+ten,a:'Nhận kho',ga:so('dp-ns'),b:'Giao',gb:so('dp-gs'),dk:'Hết tháng '+thangHienTai()});
     }
-    if(saleHien && document.getElementById('dp-xakho-wrap').style.display!=='none' && so('dp-xk-nk')) c.push({g:so('dp-xk-nk'),d:'nhận kho',t:'Giá xả kho đặc biệt'});
+    if(saleHien && document.getElementById('dp-xakho-wrap').style.display!=='none' && (so('dp-xk-nk')||so('dp-xk-gh')))
+      L.push({t:'📦 Xả kho đặc biệt',a:'Nhận kho',ga:so('dp-xk-nk'),b:'Giao',gb:so('dp-xk-gh'),dk:''});
     var x=window.ctxLay&&window.ctxLay(ma);
-    if(x&&x.netNM) c.push({g:x.netNM,d:'nhận nhà máy',t:'CT Nhà đẹp đón Xuân 2027 · đơn ≥ 100 thùng mã CT · đến 30/01'});
-    c=c.filter(function(o){ return o.g>0 && (!nk || o.g<nk); }).sort(function(a,b){ return a.g-b.g; });
-    var coCT = saleHien || !!document.getElementById('ctx-dp');
-    acc.style.display = coCT ? '' : 'none'; acc.open=false;
+    if(x) L.push({t:'🎉 Xuân 2027 −'+Math.round(x.pNM*100)+'%'+(x.pNM!==x.pDC?' / −'+Math.round(x.pDC*100)+'%':''),a:'Nhận NM',ga:x.netNM,b:'Kho DC',gb:x.netDC,dk:'Đơn ≥ 100 thùng mã CT · đến 30/01 · cộng dồn CTKM khác'});
+    // Bảng giá chương trình: luôn hiện, mỗi chương trình 1 dòng
+    var bang=document.getElementById('uim-ct');
+    if(!bang){ bang=document.createElement('div'); bang.id='uim-ct'; acc.parentNode.insertBefore(bang,acc); }
+    if(L.length){
+      bang.innerHTML='<div class="uim-h">GIÁ CHƯƠNG TRÌNH ĐANG CHẠY</div>'+L.map(function(o){
+        return '<div class="uim-r"><div class="uim-t">'+o.t+(o.dk?'<small>'+o.dk+'</small>':'')+'</div>'
+          +'<div class="uim-g"><small>'+o.a+'</small><b>'+(o.ga?f(o.ga):'–')+'</b></div>'
+          +'<div class="uim-g"><small>'+o.b+'</small><b>'+(o.gb?f(o.gb):'–')+'</b></div></div>';
+      }).join('');
+      bang.style.display='';
+    } else bang.style.display='none';
+    // Ô giá tốt nhất
+    var c=[]; L.forEach(function(o){ if(o.ga) c.push({g:o.ga,d:o.a==='Nhận NM'?'nhận nhà máy':'nhận kho',t:o.t}); });
+    c=c.filter(function(o){ return !nk || o.g<nk; }).sort(function(a,b){ return a.g-b.g; });
     if(!c.length){ best.style.display='none'; return; }
     var b=c[0];
-    best.innerHTML='<div class="l">Giá tốt nhất hiện có</div><div class="p">'+f(b.g)+' <small>/m² · '+b.d+'</small></div><div class="c">'+b.t+(nk?' · rẻ hơn giá nhận kho '+f(nk-b.g):'')+'</div>';
+    best.innerHTML='<div class="l">Giá tốt nhất hiện có</div><div class="p">'+f(b.g)+' <small>/m² · '+b.d+'</small></div><div class="c">'+b.t.replace(/^\S+ /,'')+(nk?' · rẻ hơn giá nhận kho '+f(nk-b.g):'')+'</div>';
     best.style.display='';
   }
   var cu=window.showDP;
