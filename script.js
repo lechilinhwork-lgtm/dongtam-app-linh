@@ -1937,7 +1937,7 @@ function showDP(ma){
   // Quy cách: số viên/thùng, kg/thùng
   var qcEl = document.getElementById('dp-quycach');
   if(qcEl){
-    var qc = getQuyCach(p.kc, p.cat);
+    var qc = getQuyCach(p.kc,p.cat,p.ma);
     if(qc){
       qcEl.style.display='block';
       qcEl.textContent = '📦 '+qc.vien+' viên/thùng · '+qc.m2+'m²/thùng'+(qc.kg?' · '+qc.kg+'kg/thùng':'');
@@ -3492,7 +3492,7 @@ function layNoiDungBaoGia(ma, pctGG){
   // Tài khoản đặc biệt chọn giảm thêm cho đại lý: trừ % lên giá nhận kho / đi giao (kể cả sale, vét kho), không làm tròn
   // Giảm trên GIÁ NIÊM YẾT (18–27%, hàng Sale tự điền): mẫu tin "xin sếp ưu đãi đặc biệt – chờ duyệt"
   if(typeof ggLaNY==='function'&&ggLaNY(pctGG)&&ggDuocDung()&&le>0){
-    var qcNY=''; try{ var q1=getQuyCach(p.kc,p.cat); if(q1) qcNY=q1.vien+' viên/thùng · '+q1.m2+' m²/thùng'+(q1.kg?' · '+q1.kg+' kg/thùng':''); }catch(eq){}
+    var qcNY=''; try{ var q1=getQuyCach(p.kc,p.cat,p.ma); if(q1) qcNY=q1.vien+' viên/thùng · '+q1.m2+' m²/thùng'+(q1.kg?' · '+q1.kg+' kg/thùng':''); }catch(eq){}
     return ggZaloNY('GẠCH ĐỒNG TÂM'+(isSale?(isCT2?' – XẢ KHO THÁNG '+thangHienTai():' – SALE THÁNG '+thangHienTai()):''), p.ma, '📐 Kích cỡ: '+p.kc, qcNY?'📦 '+qcNY:'', le, pctGG-100, 'đ/m²');
   }
   var kGG=(typeof ggK==='function'&&pctGG>0&&typeof ggDuocDung==='function'&&ggDuocDung())?ggK(pctGG):1;
@@ -3504,7 +3504,7 @@ function layNoiDungBaoGia(ma, pctGG){
   lines.push('📌 Mã: '+p.ma);
   lines.push('📐 Kích cỡ: '+p.kc);
   try{
-    var qc0 = (typeof getQuyCach==='function') ? getQuyCach(p.kc, p.cat) : null;
+    var qc0 = (typeof getQuyCach==='function') ? getQuyCach(p.kc,p.cat,p.ma) : null;
     if(qc0) lines.push('📦 '+qc0.vien+' viên/thùng · '+qc0.m2+' m²/thùng'+(qc0.kg?' · '+qc0.kg+' kg/thùng':''));
   }catch(e0){}
   lines.push('━━━━━━━━━━━━━━');
@@ -3596,7 +3596,7 @@ function shareZaloSale(p){
   lines.push('📌 Mã: '+p.ma);
   lines.push('📐 Kích cỡ: '+(p.kc||''));
   try{
-    var qc0 = (typeof getQuyCach==='function') ? getQuyCach(p.kc, p.cat) : null;
+    var qc0 = (typeof getQuyCach==='function') ? getQuyCach(p.kc,p.cat,p.ma) : null;
     if(qc0) lines.push('📦 '+qc0.vien+' viên/thùng · '+qc0.m2+' m²/thùng'+(qc0.kg?' · '+qc0.kg+' kg/thùng':''));
   }catch(e0){}
   lines.push('━━━━━━━━━━━━━━');
@@ -3885,7 +3885,7 @@ function _soanDaiThongTin(w, h, ma, tt, doiTuong){
     var ghi=[];
     if(sale) ghi.push('Đặt tròn thùng mới được giá Sale');
     try{
-      var qc=(tt&&tt.cat&&typeof getQuyCach==='function')?getQuyCach(tt.kc, tt.cat):null;
+      var qc=(tt&&tt.cat&&typeof getQuyCach==='function')?getQuyCach(tt.kc,tt.cat,tt.ma):null;
       if(qc&&qc.m2) ghi.push((qc.vien?qc.vien+' viên · ':'')+qc.m2+' m²/thùng');
     }catch(e){}
     if(ghi.length){ var rn=addRow([{t:ghi.join('  ·  '), b:false, k:1, c:MAU_DAI.phu}], b*0.78, 9); rn.mt=Math.round(b*0.15); }
@@ -5023,7 +5023,18 @@ var QUY_CACH = {
 };
 
 // Lấy quy cách đúng theo kc + cat (ceramic/porcelain), fallback nếu không có cat
-function getQuyCach(kc, cat){
+function kg27(ma){
+  // Quy cách theo TỪNG MÃ trên bảng giá 2027 (kg2027.js): [viên/thùng, m²/thùng, kg/thùng]
+  if(!ma||typeof KG_2027==='undefined') return null;
+  var k=String(ma).trim();
+  if(KG_2027[k]) return KG_2027[k];
+  var n=k.toUpperCase().replace(/\s+/g,'');
+  if(!kg27._n){ kg27._n={}; Object.keys(KG_2027).forEach(function(x){ kg27._n[x.toUpperCase().replace(/\s+/g,'')]=KG_2027[x]; }); }
+  return kg27._n[n]||null;
+}
+function getQuyCach(kc, cat, ma){
+  var k27=kg27(ma);
+  if(k27){ var b0=kc?getQuyCach(kc,cat):null; return {vien:k27[0], m2:k27[1], day:b0?b0.day:'-', kg:k27[2]}; }
   if(!kc) return null;
   // Chuẩn hóa: X hoa → x thường, bỏ khoảng trắng (Sheet hay gõ nhầm 800X800, 300X600)
   kc = String(kc).trim().replace(/\s+/g,'').replace(/X/g,'x');
@@ -5122,7 +5133,7 @@ function tinhThung(item){
 // - Bán được viên → giữ nguyên m² khách nhập
 function tinhSoVien(item){
   if(item.loai==='keo'||item.loai==='kinh'||item.loai==='ngoi') return null;
-  var qc = getQuyCach(item.kc, item.cat);
+  var qc = getQuyCach(item.kc,item.cat,item.ma);
   var qty = parseFloat(item.qty)||0;
   // kg/viên chính xác theo mã SAP (lấy từ Sheet) — ưu tiên hơn số kg
   // chung theo nhóm kích cỡ trong QUY_CACH (vốn chỉ là số ước lượng gộp)
@@ -5227,7 +5238,7 @@ function tinhTachGiaSale(item){
   var m2Sale=Math.round(thungNguyen*m2PerThung*1000)/1000;
   var m2Thuong=Math.round((qty-m2Sale)*1000)/1000;
   if(m2Thuong<=0.001) return null;
-  var qc=getQuyCach(item.kc,item.cat);
+  var qc=getQuyCach(item.kc,item.cat,item.ma);
   var m2PerVien=qc&&qc.vien?m2PerThung/qc.vien:0;
   var vienLe=m2PerVien?Math.round(m2Thuong/m2PerVien):0;
   var vienConThieu=m2PerVien?Math.round((m2PerThung-m2Thuong)/m2PerVien):0;
@@ -5245,7 +5256,7 @@ function tinhTachThungVien(item){
   if(item.loai!=='gach' || item.unit!=='m²') return null;
   var t=tinhThung(item);
   if(!t || !t.banVienDuoc || !t.m2perThung) return null;
-  var qc=getQuyCach(item.kc,item.cat);
+  var qc=getQuyCach(item.kc,item.cat,item.ma);
   if(!qc || !qc.vien) return null;
   var m2PerThung=t.m2perThung;
   var qty=parseFloat(item.qty)||0;
@@ -5329,7 +5340,7 @@ function stepDpQty(dir){
   var inp = document.getElementById('dp-qty-input');
   if(!p || !inp) return;
   var cur = Math.max(0, parseVN(inp.value)||0);
-  var qc = getQuyCach(p.kc, p.cat);
+  var qc = getQuyCach(p.kc,p.cat,p.ma);
   var next;
   if(dpUnit==='m2' && qc && qc.m2 && qc.vien){
     var step = qc.m2/qc.vien;
@@ -5347,7 +5358,7 @@ function calcDpQty(){
   var p = DATA.find(function(x){return x.ma===curP_ma;});
   if(!p) return;
   var val = parseVN(document.getElementById('dp-qty-input').value);
-  var qc = getQuyCach(p.kc, p.cat);
+  var qc = getQuyCach(p.kc,p.cat,p.ma);
   var convertEl = document.getElementById('dp-qty-convert');
   var snapEl = document.getElementById('dp-qty-snap');
   if(!qc || !qc.m2){ convertEl.textContent=''; if(snapEl) snapEl.style.display='none'; return; }
@@ -5416,7 +5427,7 @@ function tinhTheoDienTichPhong(){
   if(dai<=0||rong<=0){ resultEl.textContent='Vui lòng nhập đủ chiều dài và chiều rộng!'; resultEl.style.color='#C0232A'; return; }
 
   var m2=Math.round(dai*rong*100)/100;
-  var qc=getQuyCach(p.kc,p.cat);
+  var qc=getQuyCach(p.kc,p.cat,p.ma);
   resultEl.style.color='#0D47A1';
   if(qc && qc.m2>0){
     var thungN=Math.ceil(m2/qc.m2);
@@ -5442,7 +5453,7 @@ function addToDonWithQty(){
   var val = parseVN(document.getElementById('dp-qty-input').value);
   if(val<=0){ alert('Vui lòng nhập số lượng!'); return; }
 
-  var qc = getQuyCach(p.kc, p.cat);
+  var qc = getQuyCach(p.kc,p.cat,p.ma);
   var qtyM2;
 
   if(dpUnit==='thung' && qc && qc.m2){
@@ -5652,7 +5663,7 @@ function renderDon(){
           out+='<span style="font-size:10px;background:#FFF3E0;color:#E65100;padding:1px 6px;border-radius:4px;font-weight:700">⚠️ Chỉ xuất thùng</span> '
              +'→ '+t.thungNguyen+' thùng × '+(t.m2perThung||0)+' m²/thùng = '+((t.m2ThucTe||0).toFixed(2))+' m²';
         }
-        var qcI=getQuyCach(item.kc,item.cat);
+        var qcI=getQuyCach(item.kc,item.cat,item.ma);
         var aG=qcI?phanTichGach(parseFloat(item.qty)||0,qcI,kgPerVienCuaMa(item.ma)):null;
         if(aG) out+=(out?'<br>':'')+htmlPhanTich(aG)+' <span style="color:var(--t2)">('+fmtSoThap(qcI.m2,2)+' m²/thùng · '+qcI.vien+' viên/thùng)</span>';
         return out?box(out):'';
@@ -5710,7 +5721,7 @@ function renderDon(){
       // mới nhích 1 viên - không cộng thẳng vào số đang gõ dở (có thể đang
       // lệch khỏi mốc viên) - đảm bảo bấm xong luôn là số m² tròn viên tuyệt đối.
       if(item && item.loai==='gach' && item.unit==='m²'){
-        var qc=getQuyCach(item.kc,item.cat);
+        var qc=getQuyCach(item.kc,item.cat,item.ma);
         if(qc && qc.m2 && qc.vien){
           var step=qc.m2/qc.vien;
           var vienCur=Math.round(cur/step);
@@ -6067,6 +6078,8 @@ function fetchTrongLuong(){
 }
 // kg/viên chính xác theo mã (khớp linh hoạt hoa/thường, dư ký tự) — null nếu chưa có trong Sheet
 function kgPerVienCuaMa(ma){
+  // Ưu tiên số kg IN TRÊN BẢNG GIÁ 2027 (chính sách tính giá đi giao theo kg từ 01/01/2027)
+  var k27=kg27(ma); if(k27&&k27[0]>0&&k27[2]>0) return k27[2]/k27[0];
   // Ưu tiên MÃ SAP (chính xác tuyệt đối); tên báo giá có thể trùng giữa loại AA/A nên chỉ dùng dự phòng
   var t=null;
   try{ var p=DATA.find(function(x){return x.ma===ma;}); if(p&&p.sap) t=trongLuongMap[String(p.sap).trim()]||null; }catch(e){}
@@ -6267,7 +6280,7 @@ function timTonKhoTheoQuyen(ma){
 function m2PerThungCuaMa(ma){
   var p=DATA.find(function(x){return x.ma===ma;});
   if(!p) return null;
-  var qc=getQuyCach(p.kc,p.cat);
+  var qc=getQuyCach(p.kc,p.cat,p.ma);
   return qc?qc.m2:null;
 }
 function fmtThung(soLuong, dvt, m2pt){
@@ -7030,7 +7043,7 @@ function xuatPDF(che){
       var mmP=pnP&&pnP.dong_goi?String(pnP.dong_goi).match(/(\d+)/):null;
       aPdf=mmP?phanTichNgoi(parseFloat(item.qty),parseInt(mmP[1],10)):null;
     } else if(item.loai!=='keo' && item.loai!=='kinh'){
-      var qcP=getQuyCach(item.kc,item.cat);
+      var qcP=getQuyCach(item.kc,item.cat,item.ma);
       aPdf=qcP?phanTichGach(parseFloat(item.qty)||0,qcP,kgPerVienCuaMa(item.ma)):null;
     }
     if(t){
@@ -7377,7 +7390,7 @@ function xuatExcel(){
     var giaTinh = curGiaoHang==='nhan' ? (item.nhan||0) : (item.giao||0);
     var laSale = item._fromCT==='CT1' || item._fromCT==='CT2';
     var giaSale = laSale ? (curGiaoHang==='nhan' ? (item.ns||item.nhan||0) : (item.gs||item.giao||0)) : giaTinh;
-    var qc = getQuyCach(item.kc, item.cat);
+    var qc = getQuyCach(item.kc,item.cat,item.ma);
     var tenSp = (item.ten&&item.ten!==item.ma)?item.ten:item.ma;
     // Cân nặng - hiển thị kèm mỗi dòng giống file PDF báo giá lẻ, để đại lý
     // biết trọng lượng thuê xe, KHÔNG gộp dòng Thùng/Viên (giá Sale chỉ áp
@@ -7652,7 +7665,7 @@ function chatBuildProductAnswer(p, compact){
   }catch(e){}
   if(!compact){
     try{
-      var qc = (typeof getQuyCach==='function') ? getQuyCach(p.kc, p.cat) : null;
+      var qc = (typeof getQuyCach==='function') ? getQuyCach(p.kc,p.cat,p.ma) : null;
       if(qc) lines.push('Quy cách: 1 thùng = ' + qc.vien + ' viên = ' + qc.m2 + 'm²' + (qc.kg?(' = ' + qc.kg + 'kg') : ''));
     }catch(e){}
     lines.push('Xem chi tiết đầy đủ (ảnh, quy cách...) tại tab 🔲 Gạch, gõ mã ' + p.ma + '.');
@@ -7668,7 +7681,7 @@ function chatParseConvert(text, p){
   var norm = chatNorm(text);
   var qc = null, kcLabel = '';
   if(p){
-    qc = (typeof getQuyCach==='function') ? getQuyCach(p.kc, p.cat) : null;
+    qc = (typeof getQuyCach==='function') ? getQuyCach(p.kc,p.cat,p.ma) : null;
     kcLabel = p.kc || '';
   } else {
     var mKc = norm.match(/(\d{2,4})\s*x\s*(\d{2,4})/);

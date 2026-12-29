@@ -64,7 +64,7 @@ function hoPct(txt){ var m=String(txt||'').match(/(\d+(?:[.,]\d+)?)\s*%/); retur
 function hoGiaBan(ma, pct){
   var p=(typeof DATA!=='undefined')?DATA.filter(function(x){ return x&&hoNorm(x.ma)===hoNorm(ma); })[0]:null;
   if(!p||!(p.le>0)||!(pct>0)||pct>=100) return null;
-  var m2=p.le*(1-pct/100), qc=(typeof getQuyCach==='function')?getQuyCach(p.kc,p.cat):null;
+  var m2=p.le*(1-pct/100), qc=(typeof getQuyCach==='function')?getQuyCach(p.kc,p.cat,p.ma):null;
   var o={le:p.le, pct:pct, m2:Math.round(m2)};
   if(qc&&qc.m2>0){ o.thung=Math.round(m2*qc.m2); if(qc.vien>0) o.vien=Math.round(m2*qc.m2/qc.vien); }
   return o;
