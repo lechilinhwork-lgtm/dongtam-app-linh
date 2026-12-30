@@ -6914,6 +6914,8 @@ function renderLichSuDon(list){
   }).join('');
 }
 
+function la2027(){ return Date.now()>=Date.UTC(2026,11,31,17,0,0); }
+function phuPhiGiao2027(kg){ return kg<200?0.05:(kg<=500?0.04:0.03); }
 function calcAndShowTotals(){
   var totalLe=0,totalNhan=0,totalGiao=0,totalKg=0,coKgChinhXac=false;
   donItems.forEach(function(item){
@@ -6949,6 +6951,16 @@ function calcAndShowTotals(){
       totalGiao+=tienHangTruocVAT(giaoVal||0, item.qty);
     }
   });
+  // Chính sách 2027: giá giao gạch = giá nhận kho + phụ phí theo kg cả đơn
+  // (<200kg +5%, 200-500kg +4%, >500kg +3% giá lẻ). Sheet đã lưu mức +3%,
+  // ở đây cộng thêm phần chênh cho đơn nhỏ.
+  if(la2027() && totalKg>0){
+    var pPhu=phuPhiGiao2027(totalKg)-0.03;
+    if(pPhu>0) donItems.forEach(function(it){
+      if(it.loai==='kinh'||it.loai==='keo'||it.loai==='ngoi') return;
+      totalGiao+=tienHangTruocVAT(Math.round((it.le||0)*pPhu/100)*100, it.qty);
+    });
+  }
   // Cộng VAT 1 lần trên tổng (giống cách hóa đơn thật tính)
   totalLe  =tinhVATvaTongThanhToan(totalLe).tong;
   totalNhan=tinhVATvaTongThanhToan(totalNhan).tong;
@@ -6957,7 +6969,7 @@ function calcAndShowTotals(){
   if(rowKg){
     if(totalKg>0){
       rowKg.style.display='flex';
-      document.getElementById('don-total-kg').textContent=Math.round(totalKg).toLocaleString('vi-VN')+' kg'+(coKgChinhXac?'':' (ước tính)');
+      document.getElementById('don-total-kg').textContent=Math.round(totalKg).toLocaleString('vi-VN')+' kg'+(coKgChinhXac?'':' (ước tính)')+(la2027()?' · giá giao +'+Math.round(phuPhiGiao2027(totalKg)*100)+'% giá lẻ · trả ngay/N+3 trừ thêm 2%':'');
     } else {
       rowKg.style.display='none';
     }
