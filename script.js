@@ -2083,7 +2083,7 @@ function setTabGeneric(prefix, tab){
   // (display:flex qua CSS @media) nhưng vẫn stack dọc trên mobile (display:block).
   var isNkGiaPanel = (prefix==='nd'||prefix==='kd');
   var desktopFlex = isNkGiaPanel && window.matchMedia('(min-width:768px)').matches;
-  ['gia','mota','video'].forEach(function(t){
+  ['gia','anh','mota','video'].forEach(function(t){
     var panel=document.getElementById(prefix+'-panel-'+t);
     var btn=document.getElementById(prefix+'-tbtn-'+t);
     if(panel){
@@ -3258,7 +3258,9 @@ function loadImg(ma){
   curImgIdx = 0;
   // Desktop: có ảnh thì chia 2 cột (ảnh trái, giá phải) - xem style.css .dp-has-img
   var panelGia = document.getElementById('dp-panel-gia');
-  if(panelGia) panelGia.classList.toggle('dp-has-img', curImgList.length > 0);
+  if(panelGia) panelGia.classList.remove('dp-has-img');   // ảnh đã tách sang tab "Hình ảnh"
+  var tbA=document.getElementById('dp-tbtn-anh'); if(tbA) tbA.style.display=curImgList.length>0?'':'none';
+  var pA=document.getElementById('dp-panel-anh'), sA=document.getElementById('dp-img-section'); if(pA&&sA&&sA.parentNode!==pA) pA.appendChild(sA);
 
   if(curImgList.length > 0){
     wrap.style.display = 'block';
