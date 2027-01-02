@@ -62,6 +62,7 @@
    +'.gdp-t{font-size:13px;font-weight:600;color:#333}.gdp-t small{display:block;font-size:10.5px;font-weight:500;color:#888}'
    +'.gdp-g{text-align:right}.gdp-g small{display:block;font-size:10px;color:#888}.gdp-g b{font-size:15px;color:#C0232A;font-variant-numeric:tabular-nums}'
    +'.gdp-s b{font-size:12.5px;font-weight:600;color:#555}.gdp-r.on .gdp-g b{font-size:16px}.gdp-r.on .gdp-s b{font-size:13px}'
+   +'#dp-panel-anh #dp-img-wrap{height:min(62vh,560px)!important;aspect-ratio:auto!important}#dp-panel-anh{padding-top:4px}'
    +'.gdp-goiy{margin-top:7px;font-size:12px;color:#8a5a00;background:#FFF6DD;border-radius:8px;padding:6px 8px}';
   document.head.appendChild(css);
 
