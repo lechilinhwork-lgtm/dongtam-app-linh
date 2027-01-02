@@ -130,6 +130,10 @@
     <span style="font-size:16px">💬</span>
     <span style="font-size:13px;font-weight:700;color:#0068FF">Zalo nhanh — tìm mã, copy báo giá 1 bấm</span>
   </button>
+  <button type="button" id="dm-btn-tinhgiao" onclick="moTinhGiaGiao()" style="display:flex;align-items:center;gap:8px;width:100%;background:#E3F2FD;border:1.5px solid #90CAF9;border-radius:var(--r8);padding:10px 14px;margin:-4px 0 12px;cursor:pointer;font-family:var(--f)">
+    <span style="font-size:16px">🚚</span>
+    <span style="font-size:13px;font-weight:700;color:#0D47A1">Tính giá giao — nhập mã + số lượng, ra kg và giá giao</span>
+  </button>
   <div id="dm-banners"></div>
   <div class="nmuc-title">Danh mục ngành hàng</div>
   <div id="danhmuc-grid"></div>
@@ -723,6 +727,7 @@
         <span style="font-size:13px;color:var(--t2)">⚖️ Tổng khối lượng (thuê xe)</span>
         <span id="don-total-kg" style="font-size:14px;font-weight:700;color:#6A1B9A"></span>
       </div>
+      <button type="button" onclick="moTinhGiaGiao()" style="display:block;width:100%;margin:0 0 8px;padding:8px;border-radius:var(--r8);border:1.5px dashed #90CAF9;background:#F5FAFF;color:#0D47A1;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--f)">🚚 Tính nhanh giá giao 1 mã theo số lượng</button>
       <!-- Tổng tiền -->
       <div style="display:flex;justify-content:space-between;margin-bottom:6px">
         <span style="font-size:13px;color:var(--t2)">Tổng giá niêm yết (báo khách)</span>
