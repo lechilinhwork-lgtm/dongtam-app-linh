@@ -1951,8 +1951,17 @@ function showDP(ma){
   var isSaleItem = p._fromCT==='CT1' || p._fromCT==='CT2';
   var dispNhan = p.nhan>0 ? p.nhan : (p.ns||0);
   var dispGiao = p.giao>0 ? p.giao : (p.gs||0);
-  document.getElementById('dp-nhan').textContent = fmt(GGF(dispNhan));
-  document.getElementById('dp-giao').textContent = fmt(GGF(dispGiao))+((typeof la2027==='function'&&la2027())?' (đơn >500 kg; 200–500 kg +4%, <200 kg +5% giá lẻ)':'');
+  var _e27=(typeof la2027==='function'&&la2027()), _nk=document.getElementById('dp-nhan'), _gh=document.getElementById('dp-giao');
+  if(_e27){
+    // 2027: ô nhận kho = giá TRẢ TRƯỚC (to) + trả sau (nhỏ); ô giao = giá thấp nhất (đơn >500kg) + ghi chú theo kg
+    var _ts=dispNhan>0?Math.round(GGF(dispNhan)*1.025/100)*100:0;
+    _nk.innerHTML=fmt(GGF(dispNhan))+(_ts?'<small style="display:block;font-size:11px;font-weight:500;color:#666;margin-top:2px">trả sau '+fmt(_ts)+'</small>':'');
+    _gh.innerHTML='từ '+fmt(GGF(dispGiao))+'<small style="display:block;font-size:11px;font-weight:500;color:#666;margin-top:2px">theo kg cả đơn: &gt;500kg +3% · 200–500kg +4% · &lt;200kg +5% giá lẻ</small>';
+    if(_nk.previousElementSibling) _nk.previousElementSibling.textContent='Nhận kho · trả trước';
+  } else {
+    _nk.textContent = fmt(GGF(dispNhan));
+    _gh.textContent = fmt(GGF(dispGiao));
+  }
   // Cập nhật label GIÁ ĐẠI LÝ → GIÁ SALE nếu là SP từ CT1/CT2
   var giaDlLabel = document.getElementById('dp-gia-dl-label');
   if(giaDlLabel){
