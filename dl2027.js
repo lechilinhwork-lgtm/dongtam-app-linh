@@ -30,6 +30,35 @@ var DL27={
   kinhKgThung:16.02,
   tbvsKg:{K7530AGTT:51.5,K7530AN2T:51.5,K7530HGTT:51.5,K7530HN2T:51.5,K7730HN2T:51.5,K8030ST:40,UT75XTT:26.5,BD7500T:21.3,LB77NUT:9,LB80NUT:8,LB11NUT:10,LB75NUT:14.4,'WSC7500-TH':3,'BSC7500-TH':3,USC4546D331F:3,'KL-02-EN':6,WSCH549:2}
 };
+// Giá TRẢ SAU theo từng bảng giá trả trước (TBKD 235, PL05). Khoá = dãy giá trả trước.
+var DL27_TS={
+  '27200,26100,24300,22400':[27900,26800,25000,23200], '35200,33800,31400,29100':[36100,34700,32400,30000],
+  '32100,30800,28700,26500':[33000,31700,29500,27400], '21400,20500,19100,17700':[21900,21100,19700,18200],
+  '34400,33000,30700,28400':[35300,33900,31600,29300], '30800,29500,27500,25400':[31600,30300,28300,26200],
+  '275000,264000,245700,227400':[282400,271400,253000,234700], '351400,337300,313900,290500':[360700,346700,323300,299800],
+  '212900,198700,184500':[218500,204300,190100], '179000,167100,155200':[183800,171900,159900],
+  '721900,673800,625600':[741100,693000,644900], '433100,404300,375400':[444700,415800,386900],
+  '35400,33000,30700':[36300,34000,31600], '152900,142700,132500':[156900,146700,136500],
+  '41900,39100,36300':[43000,40200,37400], '180200,168200,156200':[185000,173000,161000],
+  '49800,46500,43200':[51100,47800,44500], '223700,208700,193800':[229600,214700,199800],
+  '23600,22100,20500':[24300,22700,21100], '101900,95100,88300':[104600,97800,91100],
+  '27900,26000,24200':[28600,26800,24900], '120100,112100,104100':[123300,115300,107300],
+  '33200,31000,28800':[34100,31900,29700], '149100,139200,129200':[153100,143100,133200],
+  '265800,259100,249200':[272400,265800,255800]
+};
+function dl27TsCua(tt){ return tt?(DL27_TS[tt.join(',')]||null):null; }
+// Giá nhận kho TRẢ SAU của 1 dòng (đã định giá trả trước bằng dl27ApGia).
+// Gạch, TBVS: trả sau = trả trước × 1,025 làm tròn trăm (đúng với toàn bộ bảng in).
+function dl27NhanTraSau(it,p){
+  var L=dl27Loai(it), q=parseFloat(it.qty)||0, le=it.le||(p&&p.le)||0, tt=null, moc=null, them=0;
+  if(L==='ngoi'){ var i=dl27NgoiInfo(p||it)||dl27NgoiInfo(it); tt=i?DL27.ngoi[i.t==='NLL'?('NLL-'+i.ser):i.t]:null; moc=DL27.ngoiMoc; them=DL27.ngoiDC; }
+  else if(L==='keo'){ tt=dl27KeoGia(it)||dl27KeoGia(p); moc=DL27.keoMoc; }
+  else if(L==='kinh'){ tt=DL27.kinh; moc=DL27.kinhMoc; }
+  var ts=dl27TsCua(tt);
+  if(ts) return ts[dl27Muc(le*q,moc)]+them;
+  return Math.round((it.nhan||0)*1.025/100)*100;
+}
+
 var DL27_NOTE_GIAO='🚚 Giá đi giao tùy thuộc khối lượng đơn hàng. Quý khách cho em thông tin số lượng/khối lượng để em tính và báo giá giao ạ.';
 
 function dl27On(){ return typeof la2027==='function' && la2027(); }
@@ -197,71 +226,217 @@ function dl27DoiNhanTinh(){
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',dl27DoiNhanTinh); else setTimeout(dl27DoiNhanTinh,0);
 setInterval(dl27DoiNhanTinh,300000);
 
-// ---- ô "Tính giá giao" nhanh: mã + số lượng → kg, mức giao, giá ----
+// ---- ô "Tính giá giao" nhanh: mã + số lượng → kg, mức giao, giá (giao diện điện thoại) ----
+(function(){
+  if(document.getElementById('dl27-css')) return;
+  var c=document.createElement('style'); c.id='dl27-css';
+  c.textContent=
+   '#dl27-bg{position:fixed;inset:0;z-index:9990;background:rgba(0,0,0,.45);display:none;justify-content:center;align-items:flex-start}'
+  +'#dl27-box{background:var(--bg1,#fff);color:var(--t1,#1a1a1a);width:100%;max-width:560px;height:100%;height:100dvh;display:flex;flex-direction:column;box-sizing:border-box;font-family:inherit;overflow:hidden}'
+  +'@media(min-width:620px){#dl27-bg{align-items:center}#dl27-box{height:auto;max-height:90vh;border-radius:16px}}'
+  +'#dl27-hd{display:flex;align-items:center;gap:8px;padding:10px 8px 10px 16px;border-bottom:1px solid var(--bd,#eee);flex:0 0 auto}'
+  +'#dl27-hd b{flex:1;font-size:17px}'
+  +'.dl27-x{width:44px;height:44px;border:none;background:var(--bg2,#f3f3f3);border-radius:50%;font-size:20px;line-height:44px;cursor:pointer;color:inherit}'
+  +'#dl27-bd{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 18px}'
+  +'#dl27-ft{flex:0 0 auto;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--bd,#eee);display:none;gap:8px;background:var(--bg1,#fff)}'
+  +'.dl27-lb{font-size:12px;font-weight:700;color:var(--t2,#666);text-transform:uppercase;letter-spacing:.04em;margin:0 0 6px}'
+  +'.dl27-srch{position:relative}'
+  +'.dl27-srch input{width:100%;box-sizing:border-box;height:48px;padding:0 44px 0 40px;border:1.5px solid var(--bd2,#ccc);border-radius:12px;font-size:16px;font-family:inherit;background:var(--bg1,#fff);color:inherit}'
+  +'.dl27-srch input:focus{outline:none;border-color:#1976D2}'
+  +'.dl27-srch .ic{position:absolute;left:13px;top:13px;font-size:16px;opacity:.6}'
+  +'.dl27-srch .cl{position:absolute;right:4px;top:4px;width:40px;height:40px;border:none;background:none;font-size:18px;color:var(--t3,#999);cursor:pointer;display:none}'
+  +'.dl27-it{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:56px;padding:8px 10px;margin:0 0 6px;border:1px solid var(--bd,#e6e6e6);border-radius:12px;background:var(--bg1,#fff);color:inherit;font-family:inherit;cursor:pointer}'
+  +'.dl27-it:active{background:var(--bg2,#f3f3f3)}'
+  +'.dl27-tag{flex:0 0 auto;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:#E3F2FD;color:#0D47A1}'
+  +'.dl27-it .m{flex:1;min-width:0}.dl27-it .m b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+  +'.dl27-it .m span{display:block;font-size:12px;color:var(--t2,#666);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+  +'.dl27-it .g{flex:0 0 auto;font-size:13px;font-weight:700;text-align:right}'
+  +'.dl27-hint{font-size:13px;color:var(--t2,#666);padding:10px 2px;line-height:1.5}'
+  +'.dl27-sp{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg2,#f5f5f5);margin-bottom:14px}'
+  +'.dl27-sp .m{flex:1;min-width:0}.dl27-sp b{display:block;font-size:15px;word-break:break-all}.dl27-sp span{display:block;font-size:12px;color:var(--t2,#666);margin-top:2px}'
+  +'.dl27-doi{flex:0 0 auto;height:36px;padding:0 12px;border:1.5px solid var(--bd2,#ccc);border-radius:999px;background:var(--bg1,#fff);color:inherit;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer}'
+  +'.dl27-seg{display:flex;gap:6px;margin-bottom:8px}.dl27-seg button{flex:1;height:38px;border:1.5px solid var(--bd2,#ccc);border-radius:10px;background:var(--bg1,#fff);color:inherit;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer}'
+  +'.dl27-seg button.on{border-color:#1976D2;background:#E3F2FD;color:#0D47A1}'
+  +'.dl27-step{display:flex;align-items:stretch;gap:8px}'
+  +'.dl27-step button{flex:0 0 52px;height:52px;border:1.5px solid var(--bd2,#ccc);border-radius:12px;background:var(--bg1,#fff);color:inherit;font-size:24px;font-weight:700;cursor:pointer;font-family:inherit}'
+  +'.dl27-step .wrap{flex:1;position:relative}'
+  +'.dl27-step input{width:100%;box-sizing:border-box;height:52px;text-align:center;font-size:22px;font-weight:700;border:1.5px solid var(--bd2,#ccc);border-radius:12px;font-family:inherit;padding:0 46px 0 10px;background:var(--bg1,#fff);color:inherit}'
+  +'.dl27-step input:focus{outline:none;border-color:#1976D2}'
+  +'.dl27-step .dv{position:absolute;right:12px;top:16px;font-size:14px;color:var(--t2,#666);pointer-events:none}'
+  +'.dl27-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}.dl27-chips button{height:34px;padding:0 12px;border:1px solid var(--bd,#ddd);border-radius:999px;background:var(--bg2,#f5f5f5);color:inherit;font-size:13px;font-family:inherit;cursor:pointer}'
+  +'.dl27-qd{font-size:12px;color:var(--t2,#666);margin-top:6px;min-height:16px}'
+  +'.dl27-kq{margin-top:14px;border:1.5px solid #BBDEFB;border-radius:14px;overflow:hidden}'
+  +'.dl27-top{background:#E3F2FD;padding:12px 14px}.dl27-top .l{font-size:12px;color:#0D47A1;font-weight:700}'
+  +'.dl27-top .v{font-size:26px;font-weight:800;color:#0D47A1;line-height:1.2}.dl27-top .v small{font-size:14px;font-weight:600}'
+  +'.dl27-top .t{font-size:13px;color:#1565C0;margin-top:2px}'
+  +'.dl27-bar{display:flex;gap:3px;margin:10px 0 4px}.dl27-bar div{flex:1;height:6px;border-radius:3px;background:#BBDEFB}.dl27-bar div.on{background:#1565C0}'
+  +'.dl27-barl{display:flex;font-size:11px;color:#1565C0}.dl27-barl span{flex:1;text-align:center}'
+  +'.dl27-rows{padding:6px 14px 10px}.dl27-r{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--bd,#e6e6e6);font-size:14px}.dl27-r:last-child{border-bottom:none}'
+  +'.dl27-r span{color:var(--t2,#666)}.dl27-r b{text-align:right}'
+  +'.dl27-tip{margin:0 14px 12px;padding:8px 10px;border-radius:10px;background:#FFF8E1;color:#8D6E00;font-size:13px;line-height:1.45}'
+  +'.dl27-note{font-size:12px;color:var(--t3,#999);margin-top:10px;line-height:1.45}'
+  +'#dl27-copy{flex:1;height:50px;border:none;border-radius:12px;background:#0068FF;color:#fff;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer}';
+  document.head.appendChild(c);
+})();
+var DL27_TAG={gach:'Gạch',ngoi:'Ngói',keo:'Keo',kinh:'Gạch kính',tbvs:'TBVS'};
+function dl27Fm(n){ return Math.round(n||0).toLocaleString('vi-VN')+'đ'; }
+function dl27Chuan(s){ return String(s||'').toUpperCase().replace(/[\s\-_.]/g,''); }
 function dl27TimSP(q){
-  q=String(q||'').trim().toUpperCase(); if(!q) return [];
-  var out=[], add=function(arr,L){ (arr||[]).forEach(function(p){ var s=((p.ma||'')+' '+(p.ten||'')+' '+(p.tenHD||'')).toUpperCase(); if(s.indexOf(q)>=0) out.push({p:p,L:L}); }); };
+  var k=dl27Chuan(q); if(k.length<2) return [];
+  var out=[], add=function(arr,L){ (arr||[]).forEach(function(p){ if(!p||!p.ma) return; var s=dl27Chuan((p.ma||'')+'|'+(p.ten||'')+'|'+(p.tenHD||'')+'|'+(p.kc||'')); if(s.indexOf(k)>=0) out.push({p:p,L:L,dau:dl27Chuan(p.ma).indexOf(k)===0||dl27Chuan(p.ten).indexOf(k)===0}); }); };
   add(typeof DATA!=='undefined'?DATA:[],'gach'); add(typeof NGOI!=='undefined'?NGOI:[],'ngoi'); add(typeof KEO!=='undefined'?KEO:[],'keo');
   add(typeof KINH!=='undefined'?KINH:[],'kinh'); add(typeof TBVS!=='undefined'?TBVS:[],'tbvs');
-  return out.slice(0,8);
+  out.sort(function(a,b){ return (b.dau?1:0)-(a.dau?1:0); });
+  return out.slice(0,15);
 }
-var _dl27Sel=null;
+var _dl27Sel=null, _dl27DonVi='m2', _dl27Msg='', _dl27Hist=false, _dl27TT='truoc';
+function dl27DoiTT(t){ _dl27TT=(t==='sau')?'sau':'truoc'; document.getElementById('dl27-tt-truoc').classList.toggle('on',_dl27TT==='truoc'); document.getElementById('dl27-tt-sau').classList.toggle('on',_dl27TT==='sau'); dl27Tinh(); }
+function dl27Dv(x){ if(!x) return ''; return x.L==='gach'?'m²':x.L==='ngoi'?'viên':x.L==='keo'?'bao':x.L==='kinh'?'thùng':(x.p.dvt||'cái'); }
+function dl27Qc(x){ try{ return x&&x.L==='gach'&&typeof getQuyCach==='function'?getQuyCach(x.p.kc,x.p.cat,x.p.ma):null; }catch(e){ return null; } }
 function moTinhGiaGiao(){
   var bg=document.getElementById('dl27-bg');
   if(!bg){
     bg=document.createElement('div'); bg.id='dl27-bg';
-    bg.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9990;display:flex;align-items:flex-end;justify-content:center';
-    bg.innerHTML='<div id="dl27-box" style="background:var(--bg1,#fff);color:var(--t1,#222);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px 22px;box-sizing:border-box;font-family:inherit">'
-      +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:16px">🚚 Tính giá giao theo khối lượng</b><button type="button" onclick="dongTinhGiaGiao()" style="border:none;background:none;font-size:22px;cursor:pointer">✕</button></div>'
-      +'<input id="dl27-q" placeholder="Gõ mã sản phẩm (VD 3060CLOUD011)" style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #ccc;border-radius:10px;font-size:16px;font-family:inherit" oninput="dl27Goi()">'
-      +'<div id="dl27-ds" style="margin-top:6px"></div>'
-      +'<div id="dl27-sl-wrap" style="display:none;margin-top:10px"><div id="dl27-ten" style="font-weight:700;margin-bottom:6px"></div>'
-      +'<div style="display:flex;gap:8px;align-items:center"><input id="dl27-sl" type="text" inputmode="decimal" placeholder="Số lượng" style="flex:1;padding:10px;border:1.5px solid #ccc;border-radius:10px;font-size:16px;font-family:inherit" oninput="dl27Tinh()"><span id="dl27-dv" style="font-size:13px;color:#666"></span></div>'
-      +'<div id="dl27-kq" style="margin-top:10px;font-size:14px;line-height:1.6"></div>'
-      +'<button type="button" id="dl27-copy" onclick="dl27Copy()" style="display:none;margin-top:10px;width:100%;padding:11px;border:none;border-radius:10px;background:#0068FF;color:#fff;font-weight:700;font-size:15px;cursor:pointer">📋 Copy báo giá giao gửi Zalo</button></div>'
+    bg.innerHTML='<div id="dl27-box" role="dialog" aria-label="Tính giá giao">'
+      +'<div id="dl27-hd"><b>🚚 Tính giá giao</b><button type="button" class="dl27-x" onclick="dongTinhGiaGiao()" aria-label="Đóng">✕</button></div>'
+      +'<div id="dl27-bd">'
+        +'<div id="dl27-b1"><p class="dl27-lb">1. Chọn sản phẩm</p>'
+          +'<div class="dl27-srch"><span class="ic">🔍</span><input id="dl27-q" type="search" autocomplete="off" autocapitalize="characters" enterkeyhint="search" placeholder="Gõ mã hoặc tên, VD CLOUD011" oninput="dl27Goi()"><button type="button" class="cl" id="dl27-cl" onclick="dl27XoaQ()" aria-label="Xoá">✕</button></div>'
+          +'<div id="dl27-ds" style="margin-top:10px"></div></div>'
+        +'<div id="dl27-b2" style="display:none">'
+          +'<div class="dl27-sp"><div class="m"><b id="dl27-ten"></b><span id="dl27-sub"></span></div><button type="button" class="dl27-doi" onclick="dl27DoiMa()">Đổi mã</button></div>'
+          +'<p class="dl27-lb">2. Số lượng khách lấy</p>'
+          +'<div class="dl27-seg" id="dl27-seg" style="display:none"><button type="button" id="dl27-u-m2" onclick="dl27DoiDv(\'m2\')">Theo m²</button><button type="button" id="dl27-u-th" onclick="dl27DoiDv(\'thung\')">Theo thùng</button></div>'
+          +'<div class="dl27-step"><button type="button" onclick="dl27Nhich(-1)" aria-label="Bớt">−</button><div class="wrap"><input id="dl27-sl" type="text" inputmode="decimal" enterkeyhint="done" placeholder="0" oninput="dl27Tinh()" onkeydown="if(event.key===\'Enter\')this.blur()"><span class="dv" id="dl27-dv"></span></div><button type="button" onclick="dl27Nhich(1)" aria-label="Thêm">+</button></div>'
+          +'<div class="dl27-chips" id="dl27-chips"></div>'
+          +'<p class="dl27-lb" style="margin-top:14px">3. Thanh toán</p>'
+          +'<div class="dl27-seg" id="dl27-tt"><button type="button" id="dl27-tt-truoc" class="on" onclick="dl27DoiTT(\'truoc\')">Trả trước</button><button type="button" id="dl27-tt-sau" onclick="dl27DoiTT(\'sau\')">Trả sau</button></div>'
+          +'<div class="dl27-qd" id="dl27-qd"></div>'
+          +'<div id="dl27-kq"></div>'
+        +'</div>'
+      +'</div>'
+      +'<div id="dl27-ft"><button type="button" id="dl27-copy" onclick="dl27Copy()">📋 Copy báo giá giao gửi Zalo</button></div>'
       +'</div>';
     bg.addEventListener('click',function(e){ if(e.target===bg) dongTinhGiaGiao(); });
     document.body.appendChild(bg);
+    window.addEventListener('popstate',function(){ var b=document.getElementById('dl27-bg'); if(b&&b.style.display==='flex'){ _dl27Hist=false; dongTinhGiaGiao(true); } });
   }
-  bg.style.display='flex'; _dl27Sel=null;
-  document.getElementById('dl27-q').value=''; document.getElementById('dl27-ds').innerHTML='';
-  document.getElementById('dl27-sl-wrap').style.display='none';
-  setTimeout(function(){ var i=document.getElementById('dl27-q'); if(i) i.focus(); },50);
+  bg.style.display='flex'; document.body.style.overflow='hidden';
+  try{ if(!_dl27Hist){ history.pushState({dl27:1},''); _dl27Hist=true; } }catch(e){}
+  dl27DoiMa();
 }
-function dongTinhGiaGiao(){ var bg=document.getElementById('dl27-bg'); if(bg) bg.style.display='none'; }
+function dongTinhGiaGiao(tuBack){
+  var bg=document.getElementById('dl27-bg'); if(bg) bg.style.display='none';
+  document.body.style.overflow='';
+  if(!tuBack && _dl27Hist){ _dl27Hist=false; try{ history.back(); }catch(e){} }
+}
+function dl27XoaQ(){ var q=document.getElementById('dl27-q'); q.value=''; dl27Goi(); q.focus(); }
+function dl27DoiMa(){
+  _dl27Sel=null; _dl27Msg='';
+  document.getElementById('dl27-b1').style.display='block';
+  document.getElementById('dl27-b2').style.display='none';
+  document.getElementById('dl27-ft').style.display='none';
+  document.getElementById('dl27-q').value=''; dl27Goi();
+  setTimeout(function(){ var i=document.getElementById('dl27-q'); if(i) i.focus(); },80);
+}
 function dl27Goi(){
-  var ds=dl27TimSP(document.getElementById('dl27-q').value), el=document.getElementById('dl27-ds');
-  el.innerHTML=ds.map(function(x,i){ return '<div onclick="dl27Chon('+i+')" style="padding:8px 6px;border-bottom:1px solid #eee;cursor:pointer;font-size:14px"><b>'+(x.p.ma||'')+'</b> <span style="color:#777">'+((x.L==='gach'?x.p.kc:x.p.ten)||'')+'</span></div>'; }).join('')||'<div style="font-size:12px;color:#888;padding:6px 2px">Không thấy mã nào khớp</div>';
-  el._ds=ds;
+  var q=document.getElementById('dl27-q').value, el=document.getElementById('dl27-ds');
+  document.getElementById('dl27-cl').style.display=q?'block':'none';
+  var ds=dl27TimSP(q); el._ds=ds;
+  if(dl27Chuan(q).length<2){ el.innerHTML='<div class="dl27-hint">Gõ ít nhất 2 ký tự của mã hoặc tên. Có đủ gạch, ngói, keo, gạch kính và thiết bị vệ sinh.</div>'; return; }
+  if(!ds.length){ el.innerHTML='<div class="dl27-hint">Không thấy sản phẩm nào khớp. Bạn thử gõ ngắn hơn, VD chỉ phần số hoặc tên dòng.</div>'; return; }
+  el.innerHTML=ds.map(function(x,i){
+    var p=x.p, sub=[x.L==='gach'?p.kc:(p.kc||p.qc||''), p.ten&&p.ten!==p.ma?p.ten:''].filter(Boolean).join(' · ');
+    return '<button type="button" class="dl27-it" onclick="dl27Chon('+i+')"><span class="dl27-tag">'+DL27_TAG[x.L]+'</span>'
+      +'<span class="m"><b>'+(p.ma||'')+'</b><span>'+sub+'</span></span>'
+      +'<span class="g">'+(p.le>0?dl27Fm(p.le):'')+'<br><span style="font-size:11px;font-weight:400;color:var(--t2,#666)">/'+dl27Dv(x)+'</span></span></button>';
+  }).join('');
 }
 function dl27Chon(i){
   var x=document.getElementById('dl27-ds')._ds[i]; if(!x) return; _dl27Sel=x;
-  document.getElementById('dl27-ds').innerHTML='';
-  document.getElementById('dl27-q').value=x.p.ma;
-  document.getElementById('dl27-sl-wrap').style.display='block';
-  document.getElementById('dl27-ten').textContent=(x.p.ma||'')+(x.p.ten&&x.p.ten!==x.p.ma?' – '+x.p.ten:'');
-  document.getElementById('dl27-dv').textContent=x.L==='gach'?'m²':x.L==='ngoi'?'viên':x.L==='keo'?'bao':x.L==='kinh'?'thùng':(x.p.dvt||'cái');
-  document.getElementById('dl27-sl').value=''; document.getElementById('dl27-kq').innerHTML=''; document.getElementById('dl27-copy').style.display='none';
-  setTimeout(function(){ document.getElementById('dl27-sl').focus(); },50);
+  var p=x.p, qc=dl27Qc(x);
+  document.getElementById('dl27-b1').style.display='none';
+  document.getElementById('dl27-b2').style.display='block';
+  document.getElementById('dl27-ten').textContent=p.ma||'';
+  document.getElementById('dl27-sub').textContent=[DL27_TAG[x.L], x.L==='gach'?p.kc:(p.kc||p.qc||''), p.le>0?'Niêm yết '+dl27Fm(p.le)+'/'+dl27Dv(x):''].filter(Boolean).join(' · ');
+  _dl27DonVi=(x.L==='gach'&&qc&&qc.m2>0)?'thung':'sp';
+  document.getElementById('dl27-seg').style.display=(x.L==='gach'&&qc&&qc.m2>0)?'flex':'none';
+  document.getElementById('dl27-sl').value='';
+  dl27DatDv();
+  document.getElementById('dl27-kq').innerHTML='';
+  document.getElementById('dl27-ft').style.display='none';
+  setTimeout(function(){ document.getElementById('dl27-sl').focus(); },80);
 }
-var _dl27Msg='';
+function dl27DatDv(){
+  var x=_dl27Sel; if(!x) return;
+  var th=_dl27DonVi==='thung';
+  document.getElementById('dl27-u-m2').classList.toggle('on',!th);
+  document.getElementById('dl27-u-th').classList.toggle('on',th);
+  document.getElementById('dl27-dv').textContent=th?'thùng':dl27Dv(x);
+  var goi={gach:th?[5,10,30,100]:[10,50,100,300],ngoi:[500,1000,2000,5000],keo:[10,20,50,100],kinh:[10,20,50,100],tbvs:[1,2,5,10]}[x.L]||[1,5,10];
+  document.getElementById('dl27-chips').innerHTML=goi.map(function(n){ return '<button type="button" onclick="dl27Dat('+n+')">'+n.toLocaleString('vi-VN')+' '+(th?'thùng':dl27Dv(x))+'</button>'; }).join('');
+}
+function dl27DoiDv(u){
+  var x=_dl27Sel, qc=dl27Qc(x); if(!x||!qc||!(qc.m2>0)) return;
+  var v=dl27SoNhap(); var cu=_dl27DonVi;
+  _dl27DonVi=(u==='thung')?'thung':'sp';
+  if(v>0 && cu!==_dl27DonVi){ var nv=_dl27DonVi==='thung'?Math.ceil(v/qc.m2-1e-9):Math.round(v*qc.m2*100)/100; document.getElementById('dl27-sl').value=String(nv).replace('.',','); }
+  dl27DatDv(); dl27Tinh();
+}
+function dl27SoNhap(){
+  var t=String(document.getElementById('dl27-sl').value||'').replace(/\s/g,'');
+  if(t.indexOf(',')>=0) t=t.replace(/\./g,'').replace(',','.');          // 1.234,5 hoặc 10,8
+  else if(/^\d{1,3}(\.\d{3})+$/.test(t)) t=t.replace(/\./g,'');        // 1.000 = một nghìn
+  return parseFloat(t)||0;                                                // 10.8 = mười phẩy tám
+}
+function dl27Dat(n){ document.getElementById('dl27-sl').value=String(n); dl27Tinh(); }
+function dl27Nhich(d){
+  var x=_dl27Sel; if(!x) return;
+  var v=dl27SoNhap(), qc=dl27Qc(x), buoc=1;
+  if(x.L==='gach'&&_dl27DonVi!=='thung'&&qc&&qc.m2>0) buoc=qc.m2;
+  else if(x.L==='ngoi'){ var pk=String(x.p.dong_goi||'').match(/(\d+)\s*v/i); buoc=pk?parseInt(pk[1]):1; }
+  var nv=Math.max(0,Math.round((v+d*buoc)*100)/100);
+  document.getElementById('dl27-sl').value=nv?String(nv).replace('.',','):''; dl27Tinh();
+}
 function dl27Tinh(){
   var x=_dl27Sel; if(!x) return;
-  var q=parseFloat(String(document.getElementById('dl27-sl').value).replace(',','.'))||0;
-  var kq=document.getElementById('dl27-kq'), btn=document.getElementById('dl27-copy');
-  if(!(q>0)){ kq.innerHTML=''; btn.style.display='none'; return; }
+  var nhap=dl27SoNhap(), qc=dl27Qc(x), th=_dl27DonVi==='thung'&&qc&&qc.m2>0;
+  var q=th?Math.round(nhap*qc.m2*10000)/10000:nhap;
+  var kq=document.getElementById('dl27-kq'), ft=document.getElementById('dl27-ft'), qd=document.getElementById('dl27-qd');
+  qd.textContent='';
+  if(!(q>0)){ kq.innerHTML=''; ft.style.display='none'; _dl27Msg=''; return; }
   var p=x.p, it={ma:p.ma, ten:p.tenHD||p.ten, kc:p.kc||p.qc||'', cat:p.cat, le:p.le||0, nhan:p.nhan||0, giao:p.giao||0, ns:0, gs:0, qty:q, loai:(x.L==='gach'?undefined:x.L)};
-  var on=dl27On(), r=on?dl27ApGia([it]):null;
-  var kg=dl27KgDong(it), pct=dl27Pct(kg), dv=document.getElementById('dl27-dv').textContent;
-  var nk=it.nhan, gh=on?it.giao:dl27Giao(it.nhan,it.le,kg);
-  var fm=function(n){ return Math.round(n).toLocaleString('vi-VN')+'đ'; };
-  kq.innerHTML='Khối lượng: <b>'+(kg>0?Math.round(kg*10)/10+' kg':'chưa có số kg')+'</b> → mức giao <b>'+dl27PctTxt(kg)+'</b><br>'
-    +'Nhận tại kho: <b>'+fm(nk)+'/'+dv+'</b> · tổng '+fm(nk*q)+'<br>'
-    +'Đi giao: <b style="color:#0D47A1">'+fm(gh)+'/'+dv+'</b> · tổng '+fm(gh*q)
-    +(on?'':'<br><span style="color:#E65100;font-size:12px">Chính sách giao theo kg áp dụng từ 01/01/2027.</span>')
-    +'<br><span style="font-size:12px;color:#777">Tính cho riêng số lượng này. Đơn nhiều mã thì app cộng kg cả đơn ở màn Đơn hàng.</span>';
-  _dl27Msg=['ĐỒNG TÂM – BÁO GIÁ ĐI GIAO','📌 Mã: '+p.ma,'📦 Số lượng: '+q.toLocaleString('vi-VN')+' '+dv+(kg>0?' (khoảng '+Math.round(kg).toLocaleString('vi-VN')+' kg)':''),'━━━━━━━━━━━━━━',
-    '1. Giá nhận tại kho: '+fm(nk)+'/'+dv,'2. Giá đi giao: '+fm(gh)+'/'+dv,'   Thành tiền đi giao: '+fm(gh*q)].join('\n');
-  btn.style.display='block';
+  var on=dl27On(); if(on) dl27ApGia([it]);
+  var kg=dl27KgDong(it), pct=dl27Pct(kg), dv=dl27Dv(x);
+  var sau=_dl27TT==='sau';
+  var nk=sau?dl27NhanTraSau(it,p):it.nhan, gh=(on&&!sau)?it.giao:dl27Giao(nk,it.le||p.le||0,kg);
+  var ttTxt=sau?'trả sau':'trả trước';
+  if(x.L==='gach'){ try{ var sv=tinhSoVien(it); if(sv&&sv.soVien){ qd.textContent=(th?'= '+String(q).replace('.',',')+' m² · ':'')+(qc&&qc.m2>0?'≈ '+(Math.round(q/qc.m2*10)/10).toString().replace('.',',')+' thùng · ':'')+sv.soVien.toLocaleString('vi-VN')+' viên'; } }catch(e){} }
+  var muc=kg<200?0:(kg<=500?1:2);
+  var moc='';
+  if(on&&x.L==='ngoi') moc=DL27.ngoiMocTxt[dl27Muc((p.le||0)*q,DL27.ngoiMoc)];
+  else if(on&&x.L==='keo') moc=DL27.keoMocTxt[dl27Muc((p.le||0)*q,DL27.keoMoc)];
+  else if(on&&x.L==='kinh') moc=DL27.kinhMocTxt[dl27Muc((p.le||0)*q,DL27.kinhMoc)];
+  var tip='';
+  if(kg>0&&muc<2){ var kgDv=kg/q, can=(muc===0?200:500.01)-kg, them=Math.ceil(can/kgDv*(th?1/qc.m2:1)); if(them>0&&isFinite(them)) tip='💡 Lấy thêm khoảng <b>'+them.toLocaleString('vi-VN')+' '+(th?'thùng':dv)+'</b> (≈ '+Math.ceil(can).toLocaleString('vi-VN')+' kg) là đơn xuống mức <b>+'+(muc===0?'4':'3')+'%</b>.'; }
+  kq.innerHTML='<div class="dl27-kq">'
+    +'<div class="dl27-top"><div class="l">GIÁ ĐI GIAO · '+ttTxt.toUpperCase()+'</div><div class="v">'+dl27Fm(gh)+'<small>/'+dv+'</small></div>'
+    +'<div class="t">Thành tiền '+dl27Fm(gh*q)+'</div>'
+    +'<div class="dl27-bar"><div class="'+(muc===0?'on':'')+'"></div><div class="'+(muc===1?'on':'')+'"></div><div class="'+(muc===2?'on':'')+'"></div></div>'
+    +'<div class="dl27-barl"><span>&lt;200 kg · +5%</span><span>200–500 kg · +4%</span><span>&gt;500 kg · +3%</span></div></div>'
+    +'<div class="dl27-rows">'
+      +'<div class="dl27-r"><span>Khối lượng</span><b>'+(kg>0?(Math.round(kg*10)/10).toLocaleString('vi-VN')+' kg':'chưa có số kg')+'</b></div>'
+      +'<div class="dl27-r"><span>Nhận tại kho ('+ttTxt+')</span><b>'+dl27Fm(nk)+'/'+dv+'</b></div>'
+      +'<div class="dl27-r"><span>Tổng nhận kho</span><b>'+dl27Fm(nk*q)+'</b></div>'
+      +'<div class="dl27-r"><span>Chênh lệch đi giao</span><b>+'+dl27Fm((gh-nk)*q)+'</b></div>'
+      +(moc?'<div class="dl27-r"><span>Mốc giá đại lý</span><b>'+moc+'</b></div>':'')
+    +'</div>'
+    +(tip?'<div class="dl27-tip">'+tip+'</div>':'')
+    +'</div>'
+    +'<div class="dl27-note">'+(on?'':'Chính sách giao theo kg áp dụng từ 01/01/2027. ')+'Tính riêng cho mã này. Đơn nhiều mã thì app cộng kg cả đơn ở màn Đơn hàng.</div>';
+  var slTxt=th?nhap.toLocaleString('vi-VN')+' thùng ('+String(q).replace('.',',')+' m²)':q.toLocaleString('vi-VN')+' '+dv;
+  _dl27Msg=['ĐỒNG TÂM – BÁO GIÁ ĐI GIAO','📌 Mã: '+p.ma,'📦 Số lượng: '+slTxt+(kg>0?' · khoảng '+Math.round(kg).toLocaleString('vi-VN')+' kg':''),'━━━━━━━━━━━━━━',
+    '💳 Thanh toán: '+(sau?'Trả sau':'Trả trước'),'1. Giá nhận tại kho: '+dl27Fm(nk)+'/'+dv,'2. Giá đi giao: '+dl27Fm(gh)+'/'+dv,'   Thành tiền đi giao: '+dl27Fm(gh*q)].join('\n');
+  ft.style.display='flex';
 }
 function dl27Copy(){ if(_dl27Msg&&typeof copyZaloMsg==='function') copyZaloMsg(_dl27Msg); }
