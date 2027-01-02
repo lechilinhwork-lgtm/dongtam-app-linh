@@ -1956,7 +1956,7 @@ function showDP(ma){
   // Cập nhật label GIÁ ĐẠI LÝ → GIÁ SALE nếu là SP từ CT1/CT2
   var giaDlLabel = document.getElementById('dp-gia-dl-label');
   if(giaDlLabel){
-    if(p._fromCT==='CT1') giaDlLabel.innerHTML='🔥 GIÁ SALE THÁNG '+thangHienTai()+' <span style="font-size:10px;background:#E8F5E9;color:#1B5E20;padding:1px 6px;border-radius:4px">CT1</span>';
+    if(p._fromCT==='CT1') giaDlLabel.innerHTML='🔥 GIÁ SALE THÁNG '+thangCT()+' <span style="font-size:10px;background:#E8F5E9;color:#1B5E20;padding:1px 6px;border-radius:4px">CT1</span>';
     else if(p._fromCT==='CT2') giaDlLabel.innerHTML='📦 GIÁ XẢ KHO THÁNG '+thangHienTai()+' <span style="font-size:10px;background:#FFF3E0;color:#E65100;padding:1px 6px;border-radius:4px">CT2</span>';
     else giaDlLabel.textContent='GIÁ ĐẠI LÝ';
   }
@@ -3514,14 +3514,14 @@ function layNoiDungBaoGia(ma, pctGG){
   // Giảm trên GIÁ NIÊM YẾT (18–27%, hàng Sale tự điền): mẫu tin "xin sếp ưu đãi đặc biệt – chờ duyệt"
   if(typeof ggLaNY==='function'&&ggLaNY(pctGG)&&ggDuocDung()&&le>0){
     var qcNY=''; try{ var q1=getQuyCach(p.kc,p.cat,p.ma); if(q1) qcNY=q1.vien+' viên/thùng · '+q1.m2+' m²/thùng'+(q1.kg?' · '+q1.kg+' kg/thùng':''); }catch(eq){}
-    return ggZaloNY('GẠCH ĐỒNG TÂM'+(isSale?(isCT2?' – XẢ KHO THÁNG '+thangHienTai():' – SALE THÁNG '+thangHienTai()):''), p.ma, '📐 Kích cỡ: '+p.kc, qcNY?'📦 '+qcNY:'', le, pctGG-100, 'đ/m²');
+    return ggZaloNY('GẠCH ĐỒNG TÂM'+(isSale?(isCT2?' – XẢ KHO THÁNG '+thangCT():' – SALE THÁNG '+thangCT()):''), p.ma, '📐 Kích cỡ: '+p.kc, qcNY?'📦 '+qcNY:'', le, pctGG-100, 'đ/m²');
   }
   var kGG=(typeof ggK==='function'&&pctGG>0&&typeof ggDuocDung==='function'&&ggDuocDung())?ggK(pctGG):1;
   nk*=kGG; gh*=kGG; saleNK*=kGG; saleGH*=kGG; vetNK*=kGG; vetGH*=kGG;
   // % giảm luôn tính so với Giá niêm yết (không phải so với giá ĐL gốc)
   var pct = function(sale){ return (le>0 && sale>0) ? Math.round((le-sale)/le*100) : 0; };
 
-  var lines = ['GẠCH ĐỒNG TÂM'+(isSale?(isCT2?' – XẢ KHO THÁNG '+thangHienTai():' – SALE THÁNG '+thangHienTai()):'')];
+  var lines = ['GẠCH ĐỒNG TÂM'+(isSale?(isCT2?' – XẢ KHO THÁNG '+thangCT():' – SALE THÁNG '+thangCT()):'')];
   lines.push('📌 Mã: '+p.ma);
   lines.push('📐 Kích cỡ: '+p.kc);
   try{
@@ -3536,14 +3536,14 @@ function layNoiDungBaoGia(ma, pctGG){
     // % liền nhau là cộng dồn vào nhau.
     var stt=1;
     if(le>0){ lines.push(stt+++'. Giá niêm yết: '+f(le)); lines.push(''); }
-    if(saleNK>0){ lines.push(stt+++'. Giá ĐL Nhận kho: '+f(saleNK)+(pct(saleNK)>0?' (giảm '+pct(saleNK)+'% so với giá niêm yết)':'')); lines.push(''); }
+    if(saleNK>0){ lines.push(stt+++'. Giá ĐL Nhận kho'+(la2027()?' (trả trước)':'')+': '+f(saleNK)+(pct(saleNK)>0?' (giảm '+pct(saleNK)+'% so với giá niêm yết)':'')); if(la2027()) lines.push('   · Trả sau: '+f(Math.round(saleNK*1.025/100)*100)); lines.push(''); }
     if(saleGH>0&&!(typeof la2027==='function'&&la2027())){ lines.push(stt+++'. Giá ĐL Đi giao: '+f(saleGH)+(pct(saleGH)>0?' (giảm '+pct(saleGH)+'% so với giá niêm yết)':'')); }
     // Lưu ý: 2 mức trên tính ĐỘC LẬP so với giá niêm yết (giao hàng có thêm
     // phí vận chuyển nên % thấp hơn nhận kho) - KHÔNG phải giao hàng giảm thêm
     // chồng lên nhận kho. Ghi rõ để khách khỏi hiểu nhầm "giảm thêm 29% nữa".
     if(isCT2 && (vetNK>0 || vetGH>0)){
       lines.push('');
-      if(vetNK>0){ lines.push(stt+++'. VÉT KHO – Nhận kho: '+f(vetNK)+(pct(vetNK)>0?' (giảm '+pct(vetNK)+'% so với giá niêm yết)':'')); lines.push(''); }
+      if(vetNK>0){ lines.push(stt+++'. VÉT KHO – Nhận kho'+(la2027()?' (trả trước)':'')+': '+f(vetNK)+(pct(vetNK)>0?' (giảm '+pct(vetNK)+'% so với giá niêm yết)':'')); if(la2027()) lines.push('   · Trả sau: '+f(Math.round(vetNK*1.025/100)*100)); lines.push(''); }
       if(vetGH>0&&!(typeof la2027==='function'&&la2027())) lines.push(stt+++'. VÉT KHO – Đi giao: '+f(vetGH)+(pct(vetGH)>0?' (giảm '+pct(vetGH)+'% so với giá niêm yết)':''));
     }
     if((typeof la2027==='function'&&la2027())) lines.push(DL27_NOTE_GIAO);
@@ -3619,7 +3619,7 @@ function shareZaloSale(p){
   var f=function(n){ return n>0?n.toLocaleString('vi-VN')+'đ/m²':'–'; };
   // % giảm luôn tính so với Giá niêm yết (không phải so với giá ĐL gốc)
   var pct=function(sale){ return (p.le>0 && sale>0) ? Math.round((p.le-sale)/p.le*100) : 0; };
-  var lines=['GẠCH ĐỒNG TÂM'+(isCT2?' – XẢ KHO THÁNG '+thangHienTai():' – SALE THÁNG '+thangHienTai())];
+  var lines=['GẠCH ĐỒNG TÂM'+(isCT2?' – XẢ KHO THÁNG '+thangCT():' – SALE THÁNG '+thangCT())];
   lines.push('📌 Mã: '+p.ma);
   lines.push('📐 Kích cỡ: '+(p.kc||''));
   try{
@@ -3629,11 +3629,11 @@ function shareZaloSale(p){
   lines.push('━━━━━━━━━━━━━━');
   var stt2=1;
   if(p.le>0){ lines.push(stt2+++'. Giá niêm yết: '+f(p.le)); lines.push(''); }
-  if(p.nk>0){ lines.push(stt2+++'. Giá ĐL Nhận kho: '+f(p.nk)+(pct(p.nk)>0?' (giảm '+pct(p.nk)+'% so với giá niêm yết)':'')); lines.push(''); }
+  if(p.nk>0){ lines.push(stt2+++'. Giá ĐL Nhận kho'+(la2027()?' (trả trước)':'')+': '+f(p.nk)+(pct(p.nk)>0?' (giảm '+pct(p.nk)+'% so với giá niêm yết)':'')); if(la2027()) lines.push('   · Trả sau: '+f(Math.round(p.nk*1.025/100)*100)); lines.push(''); }
   if(p.gh>0&&!(typeof la2027==='function'&&la2027())) lines.push(stt2+++'. Giá ĐL Đi giao: '+f(p.gh)+(pct(p.gh)>0?' (giảm '+pct(p.gh)+'% so với giá niêm yết)':''));
   if(isCT2 && ((p.ct150nk||0)>0 || (p.ct150gh||0)>0)){
     lines.push('');
-    if(p.ct150nk>0){ lines.push(stt2+++'. VÉT KHO – Nhận kho: '+f(p.ct150nk)+(pct(p.ct150nk)>0?' (giảm '+pct(p.ct150nk)+'% so với giá niêm yết)':'')); lines.push(''); }
+    if(p.ct150nk>0){ lines.push(stt2+++'. VÉT KHO – Nhận kho'+(la2027()?' (trả trước)':'')+': '+f(p.ct150nk)+(pct(p.ct150nk)>0?' (giảm '+pct(p.ct150nk)+'% so với giá niêm yết)':'')); if(la2027()) lines.push('   · Trả sau: '+f(Math.round(p.ct150nk*1.025/100)*100)); lines.push(''); }
     if(p.ct150gh>0&&!(typeof la2027==='function'&&la2027())) lines.push(stt2+++'. VÉT KHO – Đi giao: '+f(p.ct150gh)+(pct(p.ct150gh)>0?' (giảm '+pct(p.ct150gh)+'% so với giá niêm yết)':''));
   }
   if((typeof la2027==='function'&&la2027())) lines.push(DL27_NOTE_GIAO);
@@ -6947,6 +6947,7 @@ function renderLichSuDon(list){
   }).join('');
 }
 
+function thangCT(){ var d=new Date(); return (d.getFullYear()===2027&&d.getMonth()<2)?'01–02':thangHienTai(); }
 function la2027(){ return Date.now()>=Date.UTC(2026,11,31,17,0,0); }
 function phuPhiGiao2027(kg){ return kg<200?0.05:(kg<=500?0.04:0.03); }
 function calcAndShowTotals(){
