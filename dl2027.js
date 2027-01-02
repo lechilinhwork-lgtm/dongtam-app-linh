@@ -56,7 +56,7 @@ function dl27NhanTraSau(it,p){
   else if(L==='kinh'){ tt=DL27.kinh; moc=DL27.kinhMoc; }
   var ts=dl27TsCua(tt);
   if(ts) return ts[dl27Muc(le*q,moc)]+them;
-  return Math.round((it.nhan||0)*1.025/100)*100;
+  return dl27TS(it.nhan||0);
 }
 
 var DL27_NOTE_GIAO='🚚 Giá đi giao tùy thuộc khối lượng đơn hàng. Quý khách cho em thông tin số lượng/khối lượng để em tính và báo giá giao ạ.';
@@ -151,6 +151,7 @@ function dl27GiaTri(items,L){ return (items||[]).reduce(function(s,it){ return s
 // ---- định giá lại toàn bộ đơn (gọi trước khi hiện / tính tổng / xuất đơn) ----
 function dl27ApGia(items){
   if(!dl27On()) return null;
+  try{ dl27SuaGiaGach(); }catch(e){}
   items=items||(typeof donItems!=='undefined'?donItems:[]);
   var kg=dl27TongKg(items);
   var gtNgoi=dl27GiaTri(items,'ngoi'), gtKeo=dl27GiaTri(items,'keo'), gtKinh=dl27GiaTri(items,'kinh');
@@ -225,6 +226,32 @@ function dl27DoiNhanTinh(){
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',dl27DoiNhanTinh); else setTimeout(dl27DoiNhanTinh,0);
 setInterval(dl27DoiNhanTinh,300000);
+
+// ---- Sửa giá nhận kho gạch về giá TRẢ TRƯỚC (TBKD 235: trả trước = 80% giá lẻ, trả sau = trả trước × 1,025 làm tròn trăm).
+// Nguồn giá của app (tab "Tổng hợp") đang ghi giá TRẢ SAU vào cột nhận kho. Chỉ sửa mã có giá nhận kho đúng bằng giá trả sau
+// tính từ giá lẻ, để không đụng giá riêng/giá đặc biệt nào khác. Giá đi giao mặc định = trả trước + 3% giá lẻ (đơn > 500 kg).
+function dl27TT(le){ return Math.round((le||0)*0.8); }
+function dl27TS(tt){ return Math.round((tt||0)*1.025/100)*100; }
+function dl27SuaGiaGach(){
+  if(!dl27On()||typeof DATA==='undefined') return 0;
+  try{ if(typeof laBanRieng==='function'&&laBanRieng()) return 0; }catch(e){}
+  var n=0;
+  DATA.forEach(function(p){
+    if(!p||!(p.le>0)||!(p.nhan>0)||p._fromCT) return;
+    var tt=dl27TT(p.le), ts=dl27TS(tt);
+    if(Math.abs(p.nhan-ts)<=100 && p.nhan!==tt){ p.nhan=tt; p.giao=tt+Math.round(p.le*0.03); p._dl27sua=1; n++; }
+  });
+  return n;
+}
+(function(){
+  if(typeof applyGiaGach==='function' && !applyGiaGach._dl27){
+    var goc=applyGiaGach;
+    var moi=function(res){ var r=goc.apply(this,arguments); try{ dl27SuaGiaGach(); }catch(e){} return r; };
+    moi._dl27=1; window.applyGiaGach=moi;
+  }
+  try{ dl27SuaGiaGach(); }catch(e){}
+  setInterval(function(){ try{ dl27SuaGiaGach(); }catch(e){} },60000);
+})();
 
 // ---- ô "Tính giá giao" nhanh: mã + số lượng → kg, mức giao, giá (giao diện điện thoại) ----
 (function(){

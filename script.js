@@ -3553,7 +3553,11 @@ function layNoiDungBaoGia(ma, pctGG){
     if(le>0)      lines.push('1. Giá niêm yết: '+f(le));
     if(le>0)      lines.push('');
     if(nk>0){
-      lines.push('2. Giá đại lý nhận kho: '+f(nk));
+      if((typeof dl27On==='function'&&dl27On()) && !(pctGG>0)){
+        lines.push('2. Giá đại lý nhận kho:');
+        lines.push('   Trả trước: '+f(nk));
+        lines.push('   Trả sau: '+f(dl27TS(nk)));
+      } else lines.push('2. Giá đại lý nhận kho: '+f(nk));
     }
     if(nk>0)      lines.push('');
     if((typeof la2027==='function'&&la2027())) lines.push(DL27_NOTE_GIAO);
