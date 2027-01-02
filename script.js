@@ -1955,10 +1955,17 @@ function showDP(ma){
   if(_e27){
     // 2027: ô nhận kho = giá TRẢ TRƯỚC (to) + trả sau (nhỏ); ô giao = giá thấp nhất (đơn >500kg) + ghi chú theo kg
     var _ts=dispNhan>0?Math.round(GGF(dispNhan)*1.025/100)*100:0;
-    _nk.innerHTML=fmt(GGF(dispNhan))+(_ts?'<small style="display:block;font-size:11px;font-weight:500;color:#666;margin-top:2px">trả sau '+fmt(_ts)+'</small>':'');
-    _gh.innerHTML='từ '+fmt(GGF(dispGiao))+'<small style="display:block;font-size:11px;font-weight:500;color:#666;margin-top:2px">theo kg cả đơn: &gt;500kg +3% · 200–500kg +4% · &lt;200kg +5% giá lẻ</small>';
-    if(_nk.previousElementSibling) _nk.previousElementSibling.textContent='Nhận kho · trả trước';
+    _nk.dataset.gia=GGF(dispNhan)||0;
+    _nk.innerHTML='<span style="display:flex;justify-content:space-around;align-items:flex-end;gap:10px">'
+      +'<span><small style="display:block;font-size:11px;font-weight:600;color:#C0232A;letter-spacing:.3px">TRẢ TRƯỚC</small><b style="font-size:24px;color:#C0232A">'+fmt(GGF(dispNhan))+'</b></span>'
+      +(_ts?'<span><small style="display:block;font-size:11px;font-weight:600;color:#555">TRẢ SAU</small><b style="font-size:17px;color:#333">'+fmt(_ts)+'</b></span>':'')+'</span>';
+    _gh.dataset.gia=GGF(dispGiao)||0;
+    _gh.innerHTML='từ '+fmt(GGF(dispGiao))+'<small style="display:block;font-size:10.5px;font-weight:500;color:#666;margin-top:2px;line-height:1.3">tuỳ kg cả đơn (+3–5% giá lẻ)</small>';
+    var _bn=_nk.parentNode, _bg=_gh.parentNode;
+    if(_nk.previousElementSibling) _nk.previousElementSibling.textContent='Giá đại lý nhận kho';
+    _bn.style.gridColumn='1 / -1'; _bn.style.order='-1'; _bg.classList.remove('full'); _bg.style.gridColumn='auto';
   } else {
+    delete _nk.dataset.gia; delete _gh.dataset.gia;
     _nk.textContent = fmt(GGF(dispNhan));
     _gh.textContent = fmt(GGF(dispGiao));
   }

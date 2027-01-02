@@ -47,7 +47,7 @@
   +'@media (prefers-reduced-motion:reduce){#uim-sheet{transition:none}}';
   document.head.appendChild(css);
 
-  function so(id){ var e=document.getElementById(id); if(!e) return 0; var n=parseInt((e.textContent||'').split('/')[0].replace(/\D/g,''),10); return n>0?n:0; }
+  function so(id){ var e=document.getElementById(id); if(!e) return 0; if(e.dataset&&e.dataset.gia) return +e.dataset.gia||0; var n=parseInt((e.textContent||'').split('/')[0].replace(/\D/g,''),10); return n>0?n:0; }
   function hien(id){ var e=document.getElementById(id); return !!(e && e.style.display!=='none' && e.offsetParent!==null); }
   function f(n){ return Math.round(n).toLocaleString('vi-VN')+'đ'; }
 
