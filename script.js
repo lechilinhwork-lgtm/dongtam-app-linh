@@ -1951,12 +1951,28 @@ function showDP(ma){
   var isSaleItem = p._fromCT==='CT1' || p._fromCT==='CT2';
   var dispNhan = p.nhan>0 ? p.nhan : (p.ns||0);
   var dispGiao = p.giao>0 ? p.giao : (p.gs||0);
-  document.getElementById('dp-nhan').textContent = fmt(GGF(dispNhan));
-  document.getElementById('dp-giao').textContent = fmt(GGF(dispGiao))+((typeof la2027==='function'&&la2027())?' (đơn >500 kg; 200–500 kg +4%, <200 kg +5% giá lẻ)':'');
+  var _e27=(typeof la2027==='function'&&la2027()), _nk=document.getElementById('dp-nhan'), _gh=document.getElementById('dp-giao');
+  if(_e27){
+    // 2027: ô nhận kho = giá TRẢ TRƯỚC (to) + trả sau (nhỏ); ô giao = giá thấp nhất (đơn >500kg) + ghi chú theo kg
+    var _ts=dispNhan>0?Math.round(GGF(dispNhan)*1.025/100)*100:0;
+    _nk.dataset.gia=GGF(dispNhan)||0;
+    _nk.innerHTML='<span style="display:flex;justify-content:space-around;align-items:flex-end;gap:10px">'
+      +'<span><small style="display:block;font-size:11px;font-weight:600;color:#C0232A;letter-spacing:.3px">TRẢ TRƯỚC</small><b style="font-size:24px;color:#C0232A">'+fmt(GGF(dispNhan))+'</b></span>'
+      +(_ts?'<span><small style="display:block;font-size:11px;font-weight:600;color:#555">TRẢ SAU</small><b style="font-size:17px;color:#333">'+fmt(_ts)+'</b></span>':'')+'</span>';
+    _gh.dataset.gia=GGF(dispGiao)||0;
+    _gh.innerHTML='từ '+fmt(GGF(dispGiao))+'<small style="display:block;font-size:10.5px;font-weight:500;color:#666;margin-top:2px;line-height:1.3">tuỳ kg cả đơn (+3–5% giá lẻ)</small>';
+    var _bn=_nk.parentNode, _bg=_gh.parentNode;
+    if(_nk.previousElementSibling) _nk.previousElementSibling.textContent='Giá đại lý nhận kho';
+    _bn.style.gridColumn='1 / -1'; _bn.style.order='-1'; _bg.classList.remove('full'); _bg.style.gridColumn='auto';
+  } else {
+    delete _nk.dataset.gia; delete _gh.dataset.gia;
+    _nk.textContent = fmt(GGF(dispNhan));
+    _gh.textContent = fmt(GGF(dispGiao));
+  }
   // Cập nhật label GIÁ ĐẠI LÝ → GIÁ SALE nếu là SP từ CT1/CT2
   var giaDlLabel = document.getElementById('dp-gia-dl-label');
   if(giaDlLabel){
-    if(p._fromCT==='CT1') giaDlLabel.innerHTML='🔥 GIÁ SALE THÁNG '+thangHienTai()+' <span style="font-size:10px;background:#E8F5E9;color:#1B5E20;padding:1px 6px;border-radius:4px">CT1</span>';
+    if(p._fromCT==='CT1') giaDlLabel.innerHTML='🔥 GIÁ SALE THÁNG '+thangCT()+' <span style="font-size:10px;background:#E8F5E9;color:#1B5E20;padding:1px 6px;border-radius:4px">CT1</span>';
     else if(p._fromCT==='CT2') giaDlLabel.innerHTML='📦 GIÁ XẢ KHO THÁNG '+thangHienTai()+' <span style="font-size:10px;background:#FFF3E0;color:#E65100;padding:1px 6px;border-radius:4px">CT2</span>';
     else giaDlLabel.textContent='GIÁ ĐẠI LÝ';
   }
@@ -2067,7 +2083,7 @@ function setTabGeneric(prefix, tab){
   // (display:flex qua CSS @media) nhưng vẫn stack dọc trên mobile (display:block).
   var isNkGiaPanel = (prefix==='nd'||prefix==='kd');
   var desktopFlex = isNkGiaPanel && window.matchMedia('(min-width:768px)').matches;
-  ['gia','mota','video'].forEach(function(t){
+  ['gia','anh','mota','video'].forEach(function(t){
     var panel=document.getElementById(prefix+'-panel-'+t);
     var btn=document.getElementById(prefix+'-tbtn-'+t);
     if(panel){
@@ -3242,7 +3258,9 @@ function loadImg(ma){
   curImgIdx = 0;
   // Desktop: có ảnh thì chia 2 cột (ảnh trái, giá phải) - xem style.css .dp-has-img
   var panelGia = document.getElementById('dp-panel-gia');
-  if(panelGia) panelGia.classList.toggle('dp-has-img', curImgList.length > 0);
+  if(panelGia) panelGia.classList.remove('dp-has-img');   // ảnh đã tách sang tab "Hình ảnh"
+  var tbA=document.getElementById('dp-tbtn-anh'); if(tbA) tbA.style.display=curImgList.length>0?'':'none';
+  var pA=document.getElementById('dp-panel-anh'), sA=document.getElementById('dp-img-section'); if(pA&&sA&&sA.parentNode!==pA) pA.appendChild(sA);
 
   if(curImgList.length > 0){
     wrap.style.display = 'block';
@@ -3514,14 +3532,14 @@ function layNoiDungBaoGia(ma, pctGG){
   // Giảm trên GIÁ NIÊM YẾT (18–27%, hàng Sale tự điền): mẫu tin "xin sếp ưu đãi đặc biệt – chờ duyệt"
   if(typeof ggLaNY==='function'&&ggLaNY(pctGG)&&ggDuocDung()&&le>0){
     var qcNY=''; try{ var q1=getQuyCach(p.kc,p.cat,p.ma); if(q1) qcNY=q1.vien+' viên/thùng · '+q1.m2+' m²/thùng'+(q1.kg?' · '+q1.kg+' kg/thùng':''); }catch(eq){}
-    return ggZaloNY('GẠCH ĐỒNG TÂM'+(isSale?(isCT2?' – XẢ KHO THÁNG '+thangHienTai():' – SALE THÁNG '+thangHienTai()):''), p.ma, '📐 Kích cỡ: '+p.kc, qcNY?'📦 '+qcNY:'', le, pctGG-100, 'đ/m²');
+    return ggZaloNY('GẠCH ĐỒNG TÂM'+(isSale?(isCT2?' – XẢ KHO THÁNG '+thangCT():' – SALE THÁNG '+thangCT()):''), p.ma, '📐 Kích cỡ: '+p.kc, qcNY?'📦 '+qcNY:'', le, pctGG-100, 'đ/m²');
   }
   var kGG=(typeof ggK==='function'&&pctGG>0&&typeof ggDuocDung==='function'&&ggDuocDung())?ggK(pctGG):1;
   nk*=kGG; gh*=kGG; saleNK*=kGG; saleGH*=kGG; vetNK*=kGG; vetGH*=kGG;
   // % giảm luôn tính so với Giá niêm yết (không phải so với giá ĐL gốc)
   var pct = function(sale){ return (le>0 && sale>0) ? Math.round((le-sale)/le*100) : 0; };
 
-  var lines = ['GẠCH ĐỒNG TÂM'+(isSale?(isCT2?' – XẢ KHO THÁNG '+thangHienTai():' – SALE THÁNG '+thangHienTai()):'')];
+  var lines = ['GẠCH ĐỒNG TÂM'+(isSale?(isCT2?' – XẢ KHO THÁNG '+thangCT():' – SALE THÁNG '+thangCT()):'')];
   lines.push('📌 Mã: '+p.ma);
   lines.push('📐 Kích cỡ: '+p.kc);
   try{
@@ -3536,14 +3554,14 @@ function layNoiDungBaoGia(ma, pctGG){
     // % liền nhau là cộng dồn vào nhau.
     var stt=1;
     if(le>0){ lines.push(stt+++'. Giá niêm yết: '+f(le)); lines.push(''); }
-    if(saleNK>0){ lines.push(stt+++'. Giá ĐL Nhận kho: '+f(saleNK)+(pct(saleNK)>0?' (giảm '+pct(saleNK)+'% so với giá niêm yết)':'')); lines.push(''); }
+    if(saleNK>0){ lines.push(stt+++'. Giá ĐL Nhận kho'+(la2027()?' (trả trước)':'')+': '+f(saleNK)+(pct(saleNK)>0?' (giảm '+pct(saleNK)+'% so với giá niêm yết)':'')); if(la2027()) lines.push('   · Trả sau: '+f(Math.round(saleNK*1.025/100)*100)); lines.push(''); }
     if(saleGH>0&&!(typeof la2027==='function'&&la2027())){ lines.push(stt+++'. Giá ĐL Đi giao: '+f(saleGH)+(pct(saleGH)>0?' (giảm '+pct(saleGH)+'% so với giá niêm yết)':'')); }
     // Lưu ý: 2 mức trên tính ĐỘC LẬP so với giá niêm yết (giao hàng có thêm
     // phí vận chuyển nên % thấp hơn nhận kho) - KHÔNG phải giao hàng giảm thêm
     // chồng lên nhận kho. Ghi rõ để khách khỏi hiểu nhầm "giảm thêm 29% nữa".
     if(isCT2 && (vetNK>0 || vetGH>0)){
       lines.push('');
-      if(vetNK>0){ lines.push(stt+++'. VÉT KHO – Nhận kho: '+f(vetNK)+(pct(vetNK)>0?' (giảm '+pct(vetNK)+'% so với giá niêm yết)':'')); lines.push(''); }
+      if(vetNK>0){ lines.push(stt+++'. VÉT KHO – Nhận kho'+(la2027()?' (trả trước)':'')+': '+f(vetNK)+(pct(vetNK)>0?' (giảm '+pct(vetNK)+'% so với giá niêm yết)':'')); if(la2027()) lines.push('   · Trả sau: '+f(Math.round(vetNK*1.025/100)*100)); lines.push(''); }
       if(vetGH>0&&!(typeof la2027==='function'&&la2027())) lines.push(stt+++'. VÉT KHO – Đi giao: '+f(vetGH)+(pct(vetGH)>0?' (giảm '+pct(vetGH)+'% so với giá niêm yết)':''));
     }
     if((typeof la2027==='function'&&la2027())) lines.push(DL27_NOTE_GIAO);
@@ -3619,7 +3637,7 @@ function shareZaloSale(p){
   var f=function(n){ return n>0?n.toLocaleString('vi-VN')+'đ/m²':'–'; };
   // % giảm luôn tính so với Giá niêm yết (không phải so với giá ĐL gốc)
   var pct=function(sale){ return (p.le>0 && sale>0) ? Math.round((p.le-sale)/p.le*100) : 0; };
-  var lines=['GẠCH ĐỒNG TÂM'+(isCT2?' – XẢ KHO THÁNG '+thangHienTai():' – SALE THÁNG '+thangHienTai())];
+  var lines=['GẠCH ĐỒNG TÂM'+(isCT2?' – XẢ KHO THÁNG '+thangCT():' – SALE THÁNG '+thangCT())];
   lines.push('📌 Mã: '+p.ma);
   lines.push('📐 Kích cỡ: '+(p.kc||''));
   try{
@@ -3629,11 +3647,11 @@ function shareZaloSale(p){
   lines.push('━━━━━━━━━━━━━━');
   var stt2=1;
   if(p.le>0){ lines.push(stt2+++'. Giá niêm yết: '+f(p.le)); lines.push(''); }
-  if(p.nk>0){ lines.push(stt2+++'. Giá ĐL Nhận kho: '+f(p.nk)+(pct(p.nk)>0?' (giảm '+pct(p.nk)+'% so với giá niêm yết)':'')); lines.push(''); }
+  if(p.nk>0){ lines.push(stt2+++'. Giá ĐL Nhận kho'+(la2027()?' (trả trước)':'')+': '+f(p.nk)+(pct(p.nk)>0?' (giảm '+pct(p.nk)+'% so với giá niêm yết)':'')); if(la2027()) lines.push('   · Trả sau: '+f(Math.round(p.nk*1.025/100)*100)); lines.push(''); }
   if(p.gh>0&&!(typeof la2027==='function'&&la2027())) lines.push(stt2+++'. Giá ĐL Đi giao: '+f(p.gh)+(pct(p.gh)>0?' (giảm '+pct(p.gh)+'% so với giá niêm yết)':''));
   if(isCT2 && ((p.ct150nk||0)>0 || (p.ct150gh||0)>0)){
     lines.push('');
-    if(p.ct150nk>0){ lines.push(stt2+++'. VÉT KHO – Nhận kho: '+f(p.ct150nk)+(pct(p.ct150nk)>0?' (giảm '+pct(p.ct150nk)+'% so với giá niêm yết)':'')); lines.push(''); }
+    if(p.ct150nk>0){ lines.push(stt2+++'. VÉT KHO – Nhận kho'+(la2027()?' (trả trước)':'')+': '+f(p.ct150nk)+(pct(p.ct150nk)>0?' (giảm '+pct(p.ct150nk)+'% so với giá niêm yết)':'')); if(la2027()) lines.push('   · Trả sau: '+f(Math.round(p.ct150nk*1.025/100)*100)); lines.push(''); }
     if(p.ct150gh>0&&!(typeof la2027==='function'&&la2027())) lines.push(stt2+++'. VÉT KHO – Đi giao: '+f(p.ct150gh)+(pct(p.ct150gh)>0?' (giảm '+pct(p.ct150gh)+'% so với giá niêm yết)':''));
   }
   if((typeof la2027==='function'&&la2027())) lines.push(DL27_NOTE_GIAO);
@@ -6947,6 +6965,7 @@ function renderLichSuDon(list){
   }).join('');
 }
 
+function thangCT(){ var d=new Date(); return (d.getFullYear()===2027&&d.getMonth()<2)?'01–02':thangHienTai(); }
 function la2027(){ return Date.now()>=Date.UTC(2026,11,31,17,0,0); }
 function phuPhiGiao2027(kg){ return kg<200?0.05:(kg<=500?0.04:0.03); }
 function calcAndShowTotals(){
